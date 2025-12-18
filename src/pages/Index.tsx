@@ -117,7 +117,7 @@ const Index = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance"
+                  className="text-3xl md:text-5xl lg:text-6xl font-display font-semibold text-foreground leading-tight text-balance"
                 >
                   You&apos;ve supported me on LinkedIn this year.
                 </motion.h1>
