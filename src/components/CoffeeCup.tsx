@@ -7,44 +7,10 @@ interface CoffeeCupProps {
 const CoffeeCup = ({ state }: CoffeeCupProps) => {
   const showCoffee = state === "pouring" || state === "served";
   const showSteam = state === "served";
-  const showProgressRing = state === "pouring";
   const showSparkles = state === "served";
 
   return (
     <div className="relative w-64 h-72 mx-auto">
-      {/* Progress ring during pouring */}
-      {showProgressRing && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          <svg className="w-72 h-72 -rotate-90" viewBox="0 0 100 100">
-            <circle
-              cx="50"
-              cy="50"
-              r="45"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="text-border/30"
-            />
-            <motion.circle
-              cx="50"
-              cy="50"
-              r="45"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-              className="text-accent"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 2, ease: "easeInOut" }}
-              style={{
-                strokeDasharray: "283",
-                strokeDashoffset: "0",
-              }}
-            />
-          </svg>
-        </div>
-      )}
 
       {/* Sparkle effects when served */}
       {showSparkles && (
