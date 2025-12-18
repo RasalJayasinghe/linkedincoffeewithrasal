@@ -1,8 +1,10 @@
 import { useState, FormEvent, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
+import { supabase } from "@/integrations/supabase/client";
 
 type CoffeeState = "idle" | "pouring" | "served";
 
@@ -50,6 +52,16 @@ const Index = () => {
     }, 150);
   };
 
+  const saveRecipient = async (recipientName: string) => {
+    const { error } = await supabase
+      .from("coffee_recipients")
+      .insert({ name: recipientName });
+    
+    if (error) {
+      console.error("Error saving recipient:", error);
+    }
+  };
+
   const handlePourCoffee = (e: FormEvent) => {
     e.preventDefault();
     if (state !== "idle") return;
@@ -61,6 +73,7 @@ const Index = () => {
     // Transition to served after pour animation
     setTimeout(() => {
       setState("served");
+      saveRecipient(formattedName);
     }, 2000);
   };
 
@@ -196,8 +209,14 @@ const Index = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="absolute bottom-6 left-0 right-0 text-center"
+          className="absolute bottom-6 left-0 right-0 text-center space-y-2"
         >
+          <Link
+            to="/dashboard"
+            className="text-xs text-muted-foreground/70 hover:text-accent transition-colors underline underline-offset-2"
+          >
+            View all coffee recipients →
+          </Link>
           <p className="text-xs text-muted-foreground/50 font-body">
             Made with warmth by{" "}
             <a
