@@ -7,9 +7,85 @@ interface CoffeeCupProps {
 const CoffeeCup = ({ state }: CoffeeCupProps) => {
   const showCoffee = state === "pouring" || state === "served";
   const showSteam = state === "served";
+  const showProgressRing = state === "pouring";
+  const showSparkles = state === "served";
 
   return (
     <div className="relative w-64 h-72 mx-auto">
+      {/* Progress ring during pouring */}
+      {showProgressRing && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <svg className="w-72 h-72 -rotate-90" viewBox="0 0 100 100">
+            <circle
+              cx="50"
+              cy="50"
+              r="45"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="text-border/30"
+            />
+            <motion.circle
+              cx="50"
+              cy="50"
+              r="45"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              className="text-accent"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 2, ease: "easeInOut" }}
+              style={{
+                strokeDasharray: "283",
+                strokeDashoffset: "0",
+              }}
+            />
+          </svg>
+        </div>
+      )}
+
+      {/* Sparkle effects when served */}
+      {showSparkles && (
+        <>
+          {[...Array(8)].map((_, i) => {
+            const angle = (i * 45) * (Math.PI / 180);
+            const radius = 100 + Math.random() * 30;
+            const x = Math.cos(angle) * radius;
+            const y = Math.sin(angle) * radius;
+            
+            return (
+              <motion.div
+                key={i}
+                className="absolute left-1/2 top-1/2 pointer-events-none"
+                initial={{ opacity: 0, scale: 0, x: 0, y: 0 }}
+                animate={{
+                  opacity: [0, 1, 0],
+                  scale: [0, 1, 0],
+                  x: x,
+                  y: y - 20,
+                }}
+                transition={{
+                  duration: 1.5,
+                  delay: i * 0.1,
+                  ease: "easeOut",
+                }}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" className="text-warm-glow">
+                  <motion.path
+                    d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"
+                    fill="currentColor"
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                  />
+                </svg>
+              </motion.div>
+            );
+          })}
+        </>
+      )}
+
       {/* Background glow when served */}
       {showSteam && (
         <motion.div

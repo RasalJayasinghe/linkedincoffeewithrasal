@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import LinkedInShareButton from "./LinkedInShareButton";
+import TypeWriter from "./TypeWriter";
 
 interface PersonalizedMessageProps {
   name: string;
@@ -39,18 +40,24 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
         transition={{ delay: 1 }}
         className="max-w-md mx-auto space-y-2"
       >
-        <p className="text-lg text-foreground/80 font-body leading-relaxed">
-          Thanks for being part of my LinkedIn journey this year.
-        </p>
-        <p className="text-muted-foreground font-body">
-          This coffee is for every like, comment, and silent support.
-        </p>
+        <TypeWriter
+          text="Thanks for being part of my LinkedIn journey this year."
+          className="text-lg text-foreground/80 font-body leading-relaxed"
+          delay={1000}
+          speed={30}
+        />
+        <TypeWriter
+          text="This coffee is for every like, comment, and silent support."
+          className="text-muted-foreground font-body"
+          delay={2500}
+          speed={25}
+        />
       </motion.div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.3 }}
+        transition={{ delay: 4 }}
         className="pt-4"
       >
         <LinkedInShareButton name={name} />
@@ -59,7 +66,7 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
       <motion.p
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.6 }}
+        transition={{ delay: 4.3 }}
         className="text-sm text-muted-foreground/60 font-body pt-8"
       >
         Calories: 0 • Gratitude: Infinite
