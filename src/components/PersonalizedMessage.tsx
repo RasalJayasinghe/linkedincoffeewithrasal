@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import LinkedInShareButton from "./LinkedInShareButton";
+import CoffeeCard from "./CoffeeCard";
 import TypeWriter from "./TypeWriter";
 
 interface PersonalizedMessageProps {
@@ -58,9 +59,15 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 4 }}
-        className="pt-4"
+        className="pt-4 space-y-4"
       >
-        <LinkedInShareButton name={name} />
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+          <CoffeeCard name={name} />
+          <LinkedInShareButton name={name} />
+        </div>
+        <p className="text-sm text-muted-foreground/60">
+          Download your personalized card, then share it on LinkedIn!
+        </p>
       </motion.div>
 
       <motion.p
