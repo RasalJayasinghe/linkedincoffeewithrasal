@@ -92,8 +92,8 @@ const Index = () => {
         <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-warm-glow/5 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg mx-auto">
+      <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-4 py-8 md:py-12 md:justify-center">
+        <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
           {/* Header - always visible but fades when served */}
           <AnimatePresence mode="wait">
             {state !== "served" && (
@@ -102,13 +102,13 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="text-center mb-12"
+                className="text-center mb-6 md:mb-12"
               >
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2 }}
-                  className="text-accent font-medium font-body text-sm tracking-wide uppercase mb-4"
+                  className="text-accent font-medium font-body text-sm tracking-wide uppercase mb-3 md:mb-4"
                 >
                   A Coffee&apos;s On Me
                 </motion.p>
@@ -117,7 +117,7 @@ const Index = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-3xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance"
+                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance"
                 >
                   You&apos;ve supported me on LinkedIn this year.
                 </motion.h1>
@@ -126,7 +126,7 @@ const Index = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="mt-4 text-lg md:text-xl text-muted-foreground font-body"
+                  className="mt-3 md:mt-4 text-base md:text-xl text-muted-foreground font-body"
                 >
                   Let me buy you a virtual coffee ☕
                 </motion.p>
@@ -137,7 +137,7 @@ const Index = () => {
           {/* Coffee Cup */}
           <motion.div
             layout
-            className="mb-10"
+            className="mb-6 md:mb-10"
             animate={{
               scale: state === "served" ? 0.9 : 1,
               y: state === "served" ? -20 : 0,
@@ -156,7 +156,7 @@ const Index = () => {
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
                 onSubmit={handlePourCoffee}
-                className="space-y-4"
+                className="space-y-3 md:space-y-4"
               >
                 <input
                   type="text"
@@ -176,6 +176,13 @@ const Index = () => {
                 >
                   Pour my coffee ☕
                 </motion.button>
+                
+                <Link
+                  to="/dashboard"
+                  className="block text-center text-xs text-muted-foreground/70 hover:text-accent transition-colors underline underline-offset-2"
+                >
+                  View all coffee recipients →
+                </Link>
               </motion.form>
             )}
           </AnimatePresence>
@@ -209,14 +216,8 @@ const Index = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="absolute bottom-6 left-0 right-0 text-center space-y-2"
+          className="mt-6 text-center"
         >
-          <Link
-            to="/dashboard"
-            className="text-xs text-muted-foreground/70 hover:text-accent transition-colors underline underline-offset-2"
-          >
-            View all coffee recipients →
-          </Link>
           <p className="text-xs text-muted-foreground/50 font-body">
             Made with warmth by{" "}
             <a
