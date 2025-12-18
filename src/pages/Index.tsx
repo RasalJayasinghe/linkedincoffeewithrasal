@@ -69,9 +69,8 @@ const Index = () => {
 
     if (!name.trim()) {
       toast({
-        title: "☕ Hold up, friend!",
-        description: "We need your name to brew this coffee just right. No name, no coffee!",
-        variant: "destructive",
+        title: "☕ Oops! The barista needs your name!",
+        description: "Every great coffee deserves a name on the cup. What should we call you?",
       });
       return;
     }
