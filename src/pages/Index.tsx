@@ -5,6 +5,7 @@ import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
 
 type CoffeeState = "idle" | "pouring" | "served";
 
@@ -65,6 +66,15 @@ const Index = () => {
   const handlePourCoffee = (e: FormEvent) => {
     e.preventDefault();
     if (state !== "idle") return;
+
+    if (!name.trim()) {
+      toast({
+        title: "☕ Hold up, friend!",
+        description: "We need your name to brew this coffee just right. No name, no coffee!",
+        variant: "destructive",
+      });
+      return;
+    }
 
     const formattedName = formatName(name);
     setDisplayName(formattedName);
