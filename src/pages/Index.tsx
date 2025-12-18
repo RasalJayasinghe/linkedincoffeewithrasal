@@ -1,7 +1,9 @@
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
+import SoundToggle from "@/components/SoundToggle";
+import { useSound, useSoundPreference } from "@/hooks/useSound";
 
 type CoffeeState = "idle" | "pouring" | "served";
 
@@ -9,6 +11,10 @@ const Index = () => {
   const [state, setState] = useState<CoffeeState>("idle");
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState("");
+  
+  const { isMuted, toggleMute } = useSoundPreference();
+  const { play: playPour } = useSound("/sounds/pour.mp3", { volume: 0.6 });
+  const { play: playServed } = useSound("/sounds/served.mp3", { volume: 0.5 });
 
   const formatName = (input: string): string => {
     const trimmed = input.trim();
@@ -26,6 +32,11 @@ const Index = () => {
     const formattedName = formatName(name);
     setDisplayName(formattedName);
     setState("pouring");
+    
+    // Play pour sound
+    if (!isMuted) {
+      playPour();
+    }
 
     // Transition to served after pour animation
     setTimeout(() => {
@@ -33,8 +44,17 @@ const Index = () => {
     }, 2000);
   };
 
+  // Play served sound when state changes to served
+  useEffect(() => {
+    if (state === "served" && !isMuted) {
+      playServed();
+    }
+  }, [state, isMuted, playServed]);
+
   return (
     <main className="min-h-screen bg-background overflow-hidden">
+      {/* Sound Toggle */}
+      <SoundToggle isMuted={isMuted} onToggle={toggleMute} />
       {/* Ambient background elements */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/4 -left-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
