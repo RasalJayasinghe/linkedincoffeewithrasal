@@ -1,5 +1,6 @@
 import { useState, FormEvent, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
 import SoundToggle from "@/components/SoundToggle";
@@ -25,6 +26,36 @@ const Index = () => {
     return formatted.length > 20 ? formatted.slice(0, 20) : formatted;
   };
 
+  const triggerConfetti = () => {
+    // Coffee-themed confetti burst
+    const colors = ["#8B4513", "#D2691E", "#DEB887", "#F5DEB3", "#FFDAB9"];
+    
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+      colors,
+    });
+
+    // Second burst for more impact
+    setTimeout(() => {
+      confetti({
+        particleCount: 50,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0 },
+        colors,
+      });
+      confetti({
+        particleCount: 50,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1 },
+        colors,
+      });
+    }, 150);
+  };
+
   const handlePourCoffee = (e: FormEvent) => {
     e.preventDefault();
     if (state !== "idle") return;
@@ -44,10 +75,13 @@ const Index = () => {
     }, 2000);
   };
 
-  // Play served sound when state changes to served
+  // Play served sound and confetti when state changes to served
   useEffect(() => {
-    if (state === "served" && !isMuted) {
-      playServed();
+    if (state === "served") {
+      if (!isMuted) {
+        playServed();
+      }
+      triggerConfetti();
     }
   }, [state, isMuted, playServed]);
 
