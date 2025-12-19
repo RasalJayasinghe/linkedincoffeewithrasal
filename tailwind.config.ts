@@ -17,6 +17,11 @@ export default {
         display: ['"Playfair Display"', 'serif'],
         body: ['Inter', 'sans-serif'],
         sans: ['Inter', 'sans-serif'],
+        script: ['Caveat', 'cursive'],
+      },
+      textShadow: {
+        warm: 'var(--text-shadow-warm)',
+        soft: 'var(--text-shadow-soft)',
       },
       colors: {
         border: "hsl(var(--border))",
