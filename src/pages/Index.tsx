@@ -103,48 +103,52 @@ const Index = () => {
 
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-4 py-8 md:py-12 md:justify-center">
         <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
-          {/* Day 2 Badge */}
+          {/* Day 2 Badge - Glassmorphism */}
           <AnimatePresence>
             {state !== "served" && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.8, y: -10 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.8, y: -10 }}
-                transition={{ duration: 0.5, type: "spring", bounce: 0.4 }}
-                className="flex justify-center mb-4 md:mb-6"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="flex justify-center mb-6 md:mb-8"
               >
                 <motion.div
-                  animate={{
-                    boxShadow: [
-                      "0 0 0 0 hsl(var(--accent) / 0.2)",
-                      "0 0 20px 4px hsl(var(--accent) / 0.3)",
-                      "0 0 0 0 hsl(var(--accent) / 0.2)",
-                    ],
-                  }}
+                  animate={{ y: [0, -3, 0] }}
                   transition={{
-                    duration: 2,
+                    duration: 4,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/30 backdrop-blur-sm"
+                  className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full 
+                    bg-white/40 dark:bg-white/10 
+                    backdrop-blur-xl 
+                    border border-white/50 dark:border-white/20
+                    shadow-sm
+                    ring-1 ring-white/30 dark:ring-white/10
+                    transition-all duration-300
+                    hover:bg-white/50 dark:hover:bg-white/15
+                    hover:shadow-md"
                 >
-                  <motion.span
-                    animate={{ rotate: [0, 10, -10, 0] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    className="text-lg"
+                  {/* Subtle sparkle icon */}
+                  <svg 
+                    className="w-4 h-4 text-accent/70 transition-transform duration-300 group-hover:rotate-12" 
+                    viewBox="0 0 24 24" 
+                    fill="currentColor"
                   >
-                    ☕
-                  </motion.span>
-                  <span className="font-display font-semibold text-accent text-sm md:text-base">
-                    Day 2 of Brewing
+                    <path d="M12 2L13.09 8.26L19 7L14.74 11.26L21 14L14.74 15.09L19 21L12 17.5L5 21L9.26 15.09L3 14L9.26 11.26L5 7L10.91 8.26L12 2Z" />
+                  </svg>
+                  
+                  <span className="font-script text-lg md:text-xl text-foreground/80 tracking-wide">
+                    day two
                   </span>
-                  <motion.span
-                    animate={{ scale: [1, 1.2, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                    className="text-lg"
-                  >
-                    🔥
-                  </motion.span>
+                  
+                  {/* Subtle dot separator */}
+                  <span className="w-1 h-1 rounded-full bg-accent/40" />
+                  
+                  <span className="text-xs md:text-sm text-muted-foreground font-body tracking-wider uppercase">
+                    of brewing
+                  </span>
                 </motion.div>
               </motion.div>
             )}
