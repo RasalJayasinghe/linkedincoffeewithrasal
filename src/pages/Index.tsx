@@ -103,6 +103,53 @@ const Index = () => {
 
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-4 py-8 md:py-12 md:justify-center">
         <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
+          {/* Day 2 Badge */}
+          <AnimatePresence>
+            {state !== "served" && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.8, y: -10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.8, y: -10 }}
+                transition={{ duration: 0.5, type: "spring", bounce: 0.4 }}
+                className="flex justify-center mb-4 md:mb-6"
+              >
+                <motion.div
+                  animate={{
+                    boxShadow: [
+                      "0 0 0 0 hsl(var(--accent) / 0.2)",
+                      "0 0 20px 4px hsl(var(--accent) / 0.3)",
+                      "0 0 0 0 hsl(var(--accent) / 0.2)",
+                    ],
+                  }}
+                  transition={{
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/30 backdrop-blur-sm"
+                >
+                  <motion.span
+                    animate={{ rotate: [0, 10, -10, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                    className="text-lg"
+                  >
+                    ☕
+                  </motion.span>
+                  <span className="font-display font-semibold text-accent text-sm md:text-base">
+                    Day 2 of Brewing
+                  </span>
+                  <motion.span
+                    animate={{ scale: [1, 1.2, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                    className="text-lg"
+                  >
+                    🔥
+                  </motion.span>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {/* Header - always visible but fades when served */}
           <AnimatePresence mode="wait">
             {state !== "served" && (
