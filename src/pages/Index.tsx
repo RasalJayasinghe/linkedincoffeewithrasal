@@ -161,19 +161,19 @@ const Index = () => {
                 className="text-center mb-6 md:mb-12"
               >
                 <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                  className="text-accent font-medium font-body text-sm tracking-wide uppercase mb-3 md:mb-4"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.2, type: "spring", bounce: 0.3 }}
+                  className="font-script text-2xl md:text-3xl text-accent mb-2 md:mb-3"
                 >
-                  A Coffee&apos;s On Me
+                  a coffee&apos;s on me
                 </motion.p>
                 
                 <motion.h1
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance"
+                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance [text-shadow:var(--text-shadow-soft)]"
                 >
                   You&apos;ve supported me on LinkedIn this year.
                 </motion.h1>
@@ -182,7 +182,7 @@ const Index = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="mt-3 md:mt-4 text-base md:text-xl text-muted-foreground font-body"
+                  className="mt-3 md:mt-4 text-base md:text-xl text-muted-foreground font-display italic"
                 >
                   Let me buy you a virtual coffee ☕
                 </motion.p>
