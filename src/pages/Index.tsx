@@ -9,31 +9,10 @@ import { toast } from "@/hooks/use-toast";
 
 type CoffeeState = "idle" | "pouring" | "served";
 
-// Convert number to word for day display
-const numberToWord = (num: number): string => {
-  const words = [
-    'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-    'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 
-    'eighteen', 'nineteen', 'twenty', 'twenty-one', 'twenty-two', 'twenty-three',
-    'twenty-four', 'twenty-five'
-  ];
-  return words[num - 1] || num.toString();
-};
-
-// Calculate day number based on start date (Dec 18, 2024 = Day 1)
-const calculateDayNumber = (): number => {
-  const startDate = new Date('2024-12-18T00:00:00');
-  const now = new Date();
-  const diffTime = now.getTime() - startDate.getTime();
-  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-  return Math.max(1, diffDays);
-};
-
 const Index = () => {
   const [state, setState] = useState<CoffeeState>("idle");
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const dayNumber = calculateDayNumber();
 
   const formatName = (input: string): string => {
     const trimmed = input.trim();
@@ -161,7 +140,7 @@ const Index = () => {
                   </svg>
                   
                   <span className="font-script text-lg md:text-xl text-foreground/80 tracking-wide">
-                    day {numberToWord(dayNumber)}
+                    day three
                   </span>
                   
                   {/* Subtle dot separator */}
