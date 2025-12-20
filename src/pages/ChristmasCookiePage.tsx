@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ChristmasCookie from "@/components/ChristmasCookie";
 import LinkedInShareButton from "@/components/LinkedInShareButton";
 
@@ -11,6 +11,14 @@ const ChristmasCookiePage = () => {
   const [state, setState] = useState<CookieState>("idle");
   const [name, setName] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const prefersReducedMotion = useReducedMotion();
+
+  // Animation durations respecting reduced motion
+  const duration = {
+    fast: prefersReducedMotion ? 0.1 : 0.45,
+    medium: prefersReducedMotion ? 0.15 : 0.6,
+    slow: prefersReducedMotion ? 0.2 : 0.7,
+  };
 
   // Load saved name on mount
   useEffect(() => {
