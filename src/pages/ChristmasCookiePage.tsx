@@ -1,12 +1,64 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ChristmasCookie from "@/components/ChristmasCookie";
-import LinkedInShareButton from "@/components/LinkedInShareButton";
 import { Linkedin } from "lucide-react";
 
 type PageState = "idle" | "baking" | "ready";
 
-const STORAGE_KEY = "christmas_cookie_name";
+const STORAGE_KEY = "christmas_cookie_supporter";
+const MAX_NAME_LENGTH = 18;
+
+// Storage helpers with cookie fallback
+const storage = {
+  get: (): string | null => {
+    // Try localStorage first
+    try {
+      const local = localStorage.getItem(STORAGE_KEY);
+      if (local) return local;
+    } catch {}
+    
+    // Fallback to cookie
+    const match = document.cookie.match(new RegExp(`(^| )${STORAGE_KEY}=([^;]+)`));
+    return match ? decodeURIComponent(match[2]) : null;
+  },
+  
+  set: (value: string): void => {
+    // Set localStorage
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch {}
+    
+    // Also set cookie as fallback (expires in 30 days)
+    const expires = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toUTCString();
+    document.cookie = `${STORAGE_KEY}=${encodeURIComponent(value)};expires=${expires};path=/;SameSite=Lax`;
+  },
+  
+  clear: (): void => {
+    // Clear localStorage
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+    
+    // Clear cookie
+    document.cookie = `${STORAGE_KEY}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  }
+};
+
+// Name validation and formatting
+const formatName = (input: string): string => {
+  let name = input
+    .trim()                           // Trim whitespace
+    .replace(/\s+/g, " ")             // Collapse multiple spaces
+    .slice(0, MAX_NAME_LENGTH);       // Max 18 characters
+  
+  if (!name) return "Friend";         // Fallback label
+  
+  // Capitalize each word
+  return name
+    .split(" ")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(" ");
+};
 
 const ChristmasCookiePage = () => {
   const [pageState, setPageState] = useState<PageState>("idle");
@@ -16,7 +68,7 @@ const ChristmasCookiePage = () => {
 
   // Load saved name on mount
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = storage.get();
     if (saved) {
       setInputName(saved);
       setBakedName(saved);
@@ -24,19 +76,16 @@ const ChristmasCookiePage = () => {
     }
   }, []);
 
-  const formatName = (input: string): string => {
-    const trimmed = input.trim();
-    if (!trimmed) return "Friend";
-    return trimmed
-      .split(" ")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-      .join(" ");
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Allow typing but enforce max length
+    const value = e.target.value.slice(0, MAX_NAME_LENGTH);
+    setInputName(value);
   };
 
   const handleBake = () => {
     const formatted = formatName(inputName);
     setBakedName(formatted);
-    localStorage.setItem(STORAGE_KEY, formatted);
+    storage.set(formatted);
     setPageState("baking");
     
     // Transition to ready after baking animation
@@ -44,8 +93,8 @@ const ChristmasCookiePage = () => {
     setTimeout(() => setPageState("ready"), delay);
   };
 
-  const handleReset = () => {
-    localStorage.removeItem(STORAGE_KEY);
+  const handleClearCookie = () => {
+    storage.clear();
     setInputName("");
     setBakedName("");
     setPageState("idle");
@@ -142,14 +191,20 @@ const ChristmasCookiePage = () => {
                   <input
                     type="text"
                     value={inputName}
-                    onChange={(e) => setInputName(e.target.value)}
+                    onChange={handleInputChange}
                     onKeyDown={(e) => e.key === "Enter" && handleBake()}
                     placeholder="Enter your name"
+                    maxLength={MAX_NAME_LENGTH}
                     autoFocus
                     autoComplete="name"
                     autoCapitalize="words"
                     className="w-full px-4 py-3.5 text-base text-center bg-[hsl(40_25%_97%)] border border-foreground/[0.07] rounded-2xl placeholder:text-muted-foreground/45 focus:outline-none focus:border-foreground/12 focus:bg-[hsl(42_28%_98%)] transition-colors duration-200 font-body"
                   />
+                  
+                  {/* Character count hint */}
+                  <p className="text-xs text-muted-foreground/40 text-center mt-2">
+                    {inputName.length}/{MAX_NAME_LENGTH} characters
+                  </p>
                   
                   <button
                     onClick={handleBake}
@@ -234,11 +289,11 @@ const ChristmasCookiePage = () => {
                   </button>
                   
                   <button
-                    onClick={handleReset}
+                    onClick={handleClearCookie}
                     className="font-body text-xs text-muted-foreground/50 hover:text-muted-foreground/70 transition-colors py-2"
                     style={{ WebkitTapHighlightColor: "transparent" }}
                   >
-                    Start over
+                    Clear my cookie
                   </button>
                 </motion.div>
               </motion.section>
