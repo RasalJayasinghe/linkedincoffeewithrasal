@@ -2,31 +2,25 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ChristmasCookie from "@/components/ChristmasCookie";
 import LinkedInShareButton from "@/components/LinkedInShareButton";
+import { Linkedin } from "lucide-react";
 
-type CookieState = "idle" | "baking" | "ready";
+type PageState = "idle" | "baking" | "ready";
 
 const STORAGE_KEY = "christmas_cookie_name";
 
 const ChristmasCookiePage = () => {
-  const [state, setState] = useState<CookieState>("idle");
-  const [name, setName] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [pageState, setPageState] = useState<PageState>("idle");
+  const [inputName, setInputName] = useState("");
+  const [bakedName, setBakedName] = useState("");
   const prefersReducedMotion = useReducedMotion();
-
-  // Animation durations respecting reduced motion
-  const duration = {
-    fast: prefersReducedMotion ? 0.1 : 0.45,
-    medium: prefersReducedMotion ? 0.15 : 0.6,
-    slow: prefersReducedMotion ? 0.2 : 0.7,
-  };
 
   // Load saved name on mount
   useEffect(() => {
-    const savedName = localStorage.getItem(STORAGE_KEY);
-    if (savedName) {
-      setName(savedName);
-      setDisplayName(savedName);
-      setState("ready");
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      setInputName(saved);
+      setBakedName(saved);
+      setPageState("ready");
     }
   }, []);
 
@@ -39,216 +33,232 @@ const ChristmasCookiePage = () => {
       .join(" ");
   };
 
-  const handleBakeCookie = () => {
-    const formatted = formatName(name);
-    setDisplayName(formatted);
+  const handleBake = () => {
+    const formatted = formatName(inputName);
+    setBakedName(formatted);
     localStorage.setItem(STORAGE_KEY, formatted);
-    setState("baking");
+    setPageState("baking");
     
-    // Short baking animation delay
-    setTimeout(() => {
-      setState("ready");
-    }, 800);
+    // Transition to ready after baking animation
+    const delay = prefersReducedMotion ? 200 : 600;
+    setTimeout(() => setPageState("ready"), delay);
   };
 
-  const handleClearCookie = () => {
+  const handleReset = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setName("");
-    setDisplayName("");
-    setState("idle");
+    setInputName("");
+    setBakedName("");
+    setPageState("idle");
+  };
+
+  const handleShare = () => {
+    const shareUrl = encodeURIComponent(window.location.href);
+    const linkedInUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`;
+    window.open(linkedInUrl, "_blank", "width=600,height=600,noopener,noreferrer");
+  };
+
+  // Animation timing
+  const timing = {
+    fast: prefersReducedMotion ? 0.1 : 0.35,
+    medium: prefersReducedMotion ? 0.15 : 0.5,
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[hsl(40_35%_97%)] via-[hsl(38_30%_95%)] to-[hsl(35_25%_93%)] overflow-hidden">
-      {/* Subtle ambient glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-b from-[hsl(42_32%_97%)] via-[hsl(40_28%_95%)] to-[hsl(38_24%_93%)]">
+      {/* Ambient background glow */}
+      <div 
+        className="fixed inset-0 pointer-events-none"
+        aria-hidden="true"
+      >
         <div 
-          className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full opacity-[0.08] blur-3xl"
-          style={{
-            background: `radial-gradient(circle, hsl(35 50% 60%) 0%, transparent 70%)`,
-          }}
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full opacity-[0.06] blur-3xl"
+          style={{ background: "radial-gradient(circle, hsl(35 50% 55%) 0%, transparent 70%)" }}
         />
       </div>
 
-      <div className="relative z-10 container mx-auto px-6 py-12 md:py-20 max-w-xl">
-        {/* Hero Section */}
+      <main className="relative z-10 container mx-auto px-5 py-10 md:py-16 max-w-lg">
+        {/* Header */}
         <motion.header
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="text-center mb-10 md:mb-14"
+          transition={{ duration: timing.medium }}
+          className="text-center mb-8 md:mb-12"
         >
-          {/* Small decorative element */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="flex items-center justify-center gap-3 mb-6"
-          >
-            <div className="w-8 h-px bg-foreground/20" />
-            <span className="text-2xl">🍪</span>
-            <div className="w-8 h-px bg-foreground/20" />
-          </motion.div>
+          {/* Decorative element */}
+          <div className="flex items-center justify-center gap-3 mb-5">
+            <span className="w-6 h-px bg-foreground/15" />
+            <span className="text-xl" role="img" aria-label="cookie">🍪</span>
+            <span className="w-6 h-px bg-foreground/15" />
+          </div>
 
-          <h1 className="font-display text-3xl md:text-4xl lg:text-5xl text-foreground mb-5 leading-[1.2] tracking-tight">
+          <h1 className="font-display text-2xl md:text-3xl lg:text-4xl text-foreground mb-4 leading-snug tracking-tight">
             A Little Something
             <br />
-            <span className="italic text-foreground/80">Just for You</span>
+            <em className="text-foreground/75 not-italic">Just for You</em>
           </h1>
           
-          <p className="font-body text-muted-foreground text-base md:text-lg max-w-sm mx-auto leading-relaxed">
+          <p className="font-body text-muted-foreground text-sm md:text-base max-w-xs mx-auto leading-relaxed">
             A small gift for being part of my LinkedIn journey in 2025.
           </p>
         </motion.header>
 
-        {/* Decorative divider */}
+        {/* Divider */}
         <motion.div
           initial={{ opacity: 0, scaleX: 0 }}
           animate={{ opacity: 1, scaleX: 1 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="w-24 h-px bg-gradient-to-r from-transparent via-foreground/15 to-transparent mx-auto mb-10 md:mb-14"
+          transition={{ delay: 0.2, duration: timing.medium }}
+          className="w-16 h-px bg-foreground/10 mx-auto mb-8 md:mb-12"
         />
 
-        {/* Main Content Card */}
-        <div className="flex flex-col items-center">
+        {/* Content Area - State-driven visibility */}
+        <div className="relative min-h-[420px] flex flex-col items-center">
           <AnimatePresence mode="wait">
-            {/* Idle State - Name Input */}
-            {state === "idle" && (
-              <motion.div
+            
+            {/* IDLE STATE: Name Input */}
+            {pageState === "idle" && (
+              <motion.section
                 key="idle"
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.45 }}
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: timing.fast }}
                 className="w-full"
               >
                 <div 
-                  className="bg-[hsl(40_30%_99%)] rounded-[24px] p-8 md:p-10 border border-foreground/[0.06]"
+                  className="bg-[hsl(45_30%_99%)] rounded-3xl p-7 md:p-9 border border-foreground/5"
                   style={{
-                    boxShadow: `
-                      0 2px 8px hsl(35 30% 50% / 0.06),
-                      0 8px 24px hsl(35 30% 40% / 0.08),
-                      0 24px 48px hsl(35 25% 35% / 0.06)
-                    `,
+                    boxShadow: "0 4px 20px hsl(35 30% 40% / 0.08), 0 1px 4px hsl(35 25% 35% / 0.05)"
                   }}
                 >
-                  <label className="block text-center mb-8">
-                    <span className="font-display text-xl md:text-2xl text-foreground/85 tracking-tight">
+                  <label className="block text-center mb-6">
+                    <span className="font-display text-lg md:text-xl text-foreground/85">
                       What's your name?
                     </span>
-                    <span className="block font-body text-sm text-muted-foreground/70 mt-2">
-                      I'll bake something special for you
+                    <span className="block font-body text-xs text-muted-foreground/65 mt-1.5">
+                      I'll bake something special
                     </span>
                   </label>
                   
                   <input
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    value={inputName}
+                    onChange={(e) => setInputName(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleBake()}
                     placeholder="Enter your name"
-                    className="w-full px-5 py-4 text-lg text-center bg-[hsl(38_25%_96%)] border border-foreground/[0.08] rounded-2xl placeholder:text-muted-foreground/50 focus:outline-none focus:border-foreground/15 focus:bg-[hsl(40_30%_98%)] transition-all duration-300 font-body"
-                    onKeyDown={(e) => e.key === "Enter" && handleBakeCookie()}
                     autoFocus
+                    autoComplete="name"
+                    autoCapitalize="words"
+                    className="w-full px-4 py-3.5 text-base text-center bg-[hsl(40_25%_97%)] border border-foreground/[0.07] rounded-2xl placeholder:text-muted-foreground/45 focus:outline-none focus:border-foreground/12 focus:bg-[hsl(42_28%_98%)] transition-colors duration-200 font-body"
                   />
                   
                   <button
-                    onClick={handleBakeCookie}
-                    className="w-full mt-6 px-6 py-4 text-lg font-medium bg-primary text-primary-foreground rounded-2xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all duration-300"
+                    onClick={handleBake}
+                    className="w-full mt-5 px-5 py-3.5 text-base font-medium bg-primary text-primary-foreground rounded-2xl active:scale-[0.98] transition-transform duration-150"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
                   >
                     Bake my cookie
                   </button>
                 </div>
-              </motion.div>
+              </motion.section>
             )}
 
-            {/* Baking State */}
-            {state === "baking" && (
-              <motion.div
+            {/* BAKING STATE: Loading */}
+            {pageState === "baking" && (
+              <motion.section
                 key="baking"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col items-center py-12"
+                transition={{ duration: 0.2 }}
+                className="flex flex-col items-center justify-center py-20"
               >
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                  className="text-5xl"
+                <motion.span
+                  animate={prefersReducedMotion ? {} : { rotate: 360 }}
+                  transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                  className="text-4xl"
+                  role="img"
+                  aria-label="baking"
                 >
                   🍪
-                </motion.div>
-                <p className="font-body text-muted-foreground mt-4 text-sm">
+                </motion.span>
+                <p className="font-body text-muted-foreground/70 mt-3 text-sm">
                   Baking...
                 </p>
-              </motion.div>
+              </motion.section>
             )}
 
-            {/* Ready State */}
-            {state === "ready" && (
-              <motion.div
+            {/* READY STATE: Cookie Display */}
+            {pageState === "ready" && (
+              <motion.section
                 key="ready"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col items-center"
+                transition={{ duration: timing.fast }}
+                className="flex flex-col items-center w-full"
               >
                 {/* Cookie Card */}
                 <div 
-                  className="bg-[hsl(40_30%_99%)] rounded-[24px] p-8 md:p-12 border border-foreground/[0.06] mb-8"
+                  className="bg-[hsl(45_30%_99%)] rounded-3xl p-6 md:p-10 border border-foreground/5 mb-6"
                   style={{
-                    boxShadow: `
-                      0 2px 8px hsl(35 30% 50% / 0.06),
-                      0 8px 24px hsl(35 30% 40% / 0.08),
-                      0 24px 48px hsl(35 25% 35% / 0.06)
-                    `,
+                    boxShadow: "0 4px 20px hsl(35 30% 40% / 0.08), 0 1px 4px hsl(35 25% 35% / 0.05)"
                   }}
                 >
-                  <ChristmasCookie name={displayName} isVisible={true} />
+                  <ChristmasCookie name={bakedName} isVisible={true} />
                 </div>
                 
                 {/* Microcopy */}
                 <motion.p
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.9 }}
-                  className="font-body text-muted-foreground/80 text-sm mb-8 text-center"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: prefersReducedMotion ? 0.1 : 0.8, duration: 0.3 }}
+                  className="font-body text-muted-foreground/70 text-xs mb-6 text-center"
                 >
-                  Freshly baked for <span className="font-medium text-foreground/70">{displayName}</span>
+                  Freshly baked for <span className="text-foreground/65 font-medium">{bakedName}</span>
                 </motion.p>
 
-                {/* Share & Actions */}
+                {/* Actions */}
                 <motion.div
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 1.1 }}
-                  className="flex flex-col items-center gap-5"
+                  transition={{ delay: prefersReducedMotion ? 0.15 : 1, duration: 0.3 }}
+                  className="flex flex-col items-center gap-4"
                 >
-                  <LinkedInShareButton name={displayName} />
+                  <button
+                    onClick={handleShare}
+                    className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#0A66C2] text-[hsl(0_0%_100%)] rounded-xl text-sm font-medium active:scale-[0.98] transition-transform duration-150"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
+                  >
+                    <Linkedin className="w-4 h-4" />
+                    Share on LinkedIn
+                  </button>
                   
                   <button
-                    onClick={handleClearCookie}
-                    className="font-body text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+                    onClick={handleReset}
+                    className="font-body text-xs text-muted-foreground/50 hover:text-muted-foreground/70 transition-colors py-2"
+                    style={{ WebkitTapHighlightColor: "transparent" }}
                   >
                     Start over
                   </button>
                 </motion.div>
-              </motion.div>
+              </motion.section>
             )}
+
           </AnimatePresence>
         </div>
 
-        {/* Footer signature */}
+        {/* Footer */}
         <motion.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 0.6 }}
-          className="mt-16 md:mt-20 text-center"
+          transition={{ delay: 0.8, duration: 0.5 }}
+          className="mt-12 md:mt-16 text-center"
         >
-          <p className="font-script text-xl text-muted-foreground/60">
+          <p className="font-script text-lg text-muted-foreground/50">
             With gratitude, Rasal
           </p>
         </motion.footer>
-      </div>
+      </main>
     </div>
   );
 };
