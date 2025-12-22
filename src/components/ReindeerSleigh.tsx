@@ -1,12 +1,20 @@
 import { motion, useReducedMotion } from "framer-motion";
 import sleighSvg from "@/assets/reindeer-sleigh.svg";
 
-const ReindeerSleigh = () => {
+interface ReindeerSleighProps {
+  size?: "default" | "large";
+}
+
+const ReindeerSleigh = ({ size = "default" }: ReindeerSleighProps) => {
   const prefersReducedMotion = useReducedMotion();
 
   if (prefersReducedMotion) {
     return null;
   }
+
+  const sizeClasses = size === "large" 
+    ? "w-28 h-auto md:w-40" 
+    : "w-20 h-auto md:w-28";
 
   return (
     <div 
@@ -37,7 +45,7 @@ const ReindeerSleigh = () => {
         <motion.img
           src={sleighSvg}
           alt=""
-          className="w-20 h-auto md:w-28 opacity-70"
+          className={`${sizeClasses} opacity-70`}
           style={{
             filter: "drop-shadow(0 4px 12px hsl(220 30% 10% / 0.5))",
           }}
