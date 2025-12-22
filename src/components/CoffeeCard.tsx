@@ -141,7 +141,13 @@ const CoffeeCard = ({ name }: CoffeeCardProps) => {
           onClick={() => setShowPreview(true)}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="inline-flex items-center gap-2 px-4 py-3 bg-muted/50 text-foreground border border-border/50 rounded-xl font-medium hover:bg-muted transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-3 rounded-xl font-medium transition-colors"
+          style={{
+            background: "hsl(270 30% 25% / 0.6)",
+            border: "1px solid hsl(270 30% 50% / 0.3)",
+            color: "white",
+            backdropFilter: "blur(10px)",
+          }}
         >
           <Eye className="w-5 h-5" />
           <span>Preview</span>
@@ -152,20 +158,26 @@ const CoffeeCard = ({ name }: CoffeeCardProps) => {
           disabled={isGenerating}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="inline-flex items-center gap-3 px-6 py-3 bg-accent/20 text-foreground border border-accent/30 rounded-xl font-medium hover:bg-accent/30 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-3 px-6 py-3 rounded-xl font-medium transition-colors disabled:opacity-50"
+          style={{
+            background: "hsl(270 35% 30% / 0.7)",
+            border: "1px solid hsl(45 60% 60% / 0.3)",
+            color: "hsl(45 70% 80%)",
+            backdropFilter: "blur(10px)",
+          }}
         >
           {isGenerating ? (
             <>
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="w-5 h-5 border-2 border-foreground/30 border-t-foreground rounded-full"
+                className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
               />
               <span>Creating...</span>
             </>
           ) : isComplete ? (
             <>
-              <Check className="w-5 h-5 text-green-500" />
+              <Check className="w-5 h-5 text-green-400" />
               <span>Downloaded!</span>
             </>
           ) : (
