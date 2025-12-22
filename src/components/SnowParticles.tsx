@@ -5,9 +5,12 @@ interface Snowflake {
   id: number;
   x: number;
   size: number;
-  duration: number;
+  fallDuration: number;
+  swayDuration: number;
   delay: number;
   opacity: number;
+  swayAmount: number;
+  blur: number;
 }
 
 const SnowParticles = () => {
@@ -15,18 +18,23 @@ const SnowParticles = () => {
   const [snowflakes, setSnowflakes] = useState<Snowflake[]>([]);
 
   useEffect(() => {
-    // Don't render snow if reduced motion is preferred
     if (prefersReducedMotion) return;
 
-    // Generate snowflakes
-    const flakes: Snowflake[] = Array.from({ length: 35 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      size: Math.random() * 3 + 2,
-      duration: Math.random() * 15 + 20,
-      delay: Math.random() * 10,
-      opacity: Math.random() * 0.25 + 0.08,
-    }));
+    // Generate snowflakes with varied properties for depth
+    const flakes: Snowflake[] = Array.from({ length: 45 }, (_, i) => {
+      const depth = Math.random(); // 0 = far, 1 = near
+      return {
+        id: i,
+        x: Math.random() * 100,
+        size: 2 + depth * 4, // far flakes smaller, near flakes larger
+        fallDuration: 25 - depth * 12, // far flakes slower, near flakes faster
+        swayDuration: 3 + Math.random() * 4, // varied sway speeds
+        delay: Math.random() * 15,
+        opacity: 0.1 + depth * 0.2, // far flakes dimmer
+        swayAmount: 20 + Math.random() * 40, // horizontal drift amount
+        blur: 0.5 + (1 - depth) * 1, // far flakes more blurred
+      };
+    });
     
     setSnowflakes(flakes);
   }, [prefersReducedMotion]);
@@ -49,22 +57,22 @@ const SnowParticles = () => {
             width: flake.size,
             height: flake.size,
             opacity: flake.opacity,
-            filter: "blur(0.5px)",
+            filter: `blur(${flake.blur}px)`,
           }}
-          initial={{ y: -20 }}
+          initial={{ y: -20, x: 0 }}
           animate={{
             y: ["0vh", "105vh"],
-            x: [0, Math.sin(flake.id) * 30, 0],
+            x: [-flake.swayAmount / 2, flake.swayAmount / 2, -flake.swayAmount / 2],
           }}
           transition={{
             y: {
-              duration: flake.duration,
+              duration: flake.fallDuration,
               repeat: Infinity,
               ease: "linear",
               delay: flake.delay,
             },
             x: {
-              duration: flake.duration / 2,
+              duration: flake.swayDuration,
               repeat: Infinity,
               ease: "easeInOut",
               delay: flake.delay,
