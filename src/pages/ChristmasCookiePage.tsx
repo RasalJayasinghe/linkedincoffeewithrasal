@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ChristmasCookie from "@/components/ChristmasCookie";
 import SnowParticles from "@/components/SnowParticles";
+import ReindeerSleigh from "@/components/ReindeerSleigh";
 import { Linkedin } from "lucide-react";
 
 type PageState = "idle" | "cookieReady";
@@ -94,6 +95,9 @@ const ChristmasCookiePage = () => {
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-[hsl(220_25%_12%)] via-[hsl(215_22%_14%)] to-[hsl(210_20%_10%)]">
       {/* Snow particles */}
       <SnowParticles />
+      
+      {/* Reindeer sleigh animation */}
+      <ReindeerSleigh />
 
       {/* Vignette overlay */}
       <div 
