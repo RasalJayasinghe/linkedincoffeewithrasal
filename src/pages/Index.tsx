@@ -6,6 +6,7 @@ import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
 import SnowParticles from "@/components/SnowParticles";
 import ReindeerSleigh from "@/components/ReindeerSleigh";
+import ChristmasDecorations from "@/components/ChristmasDecorations";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -96,18 +97,43 @@ const Index = () => {
   }, [state]);
 
   return (
-    <main className="min-h-screen bg-background overflow-hidden">
+    <main 
+      className="min-h-screen overflow-hidden relative"
+      style={{
+        background: "radial-gradient(ellipse at top center, hsl(270, 60%, 25%) 0%, hsl(265, 55%, 18%) 35%, hsl(260, 50%, 10%) 70%, hsl(255, 45%, 6%) 100%)",
+      }}
+    >
+      {/* Vignette overlay for depth */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0"
+        style={{
+          background: "radial-gradient(ellipse 80% 70% at 50% 40%, transparent 0%, hsl(260 50% 5% / 0.5) 100%)",
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Warm center glow */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0"
+        aria-hidden="true"
+      >
+        <div 
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] md:w-[700px] md:h-[700px] rounded-full opacity-[0.12]"
+          style={{ 
+            background: "radial-gradient(circle, hsl(35 70% 55%) 0%, hsl(280 40% 40%) 40%, transparent 70%)",
+            filter: "blur(80px)",
+          }}
+        />
+      </div>
+
+      {/* Christmas decorations (snowflakes, baubles, stars) */}
+      <ChristmasDecorations />
+
       {/* Snow particles */}
       <SnowParticles />
       
       {/* Reindeer sleigh animation */}
       <ReindeerSleigh size="large" />
-
-      {/* Ambient background elements */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 -left-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -right-32 w-96 h-96 bg-warm-glow/5 rounded-full blur-3xl" />
-      </div>
 
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-4 py-8 md:py-12 md:justify-center">
         <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
@@ -129,32 +155,32 @@ const Index = () => {
                     ease: "easeInOut",
                   }}
                   className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full 
-                    bg-white/40 dark:bg-white/10 
+                    bg-white/10 
                     backdrop-blur-xl 
-                    border border-white/50 dark:border-white/20
+                    border border-white/20
                     shadow-sm
-                    ring-1 ring-white/30 dark:ring-white/10
+                    ring-1 ring-white/10
                     transition-all duration-300
-                    hover:bg-white/50 dark:hover:bg-white/15
+                    hover:bg-white/15
                     hover:shadow-md"
                 >
                   {/* Subtle sparkle icon */}
                   <svg 
-                    className="w-4 h-4 text-accent/70 transition-transform duration-300 group-hover:rotate-12" 
+                    className="w-4 h-4 text-[hsl(45,85%,70%)] transition-transform duration-300 group-hover:rotate-12" 
                     viewBox="0 0 24 24" 
                     fill="currentColor"
                   >
                     <path d="M12 2L13.09 8.26L19 7L14.74 11.26L21 14L14.74 15.09L19 21L12 17.5L5 21L9.26 15.09L3 14L9.26 11.26L5 7L10.91 8.26L12 2Z" />
                   </svg>
                   
-                  <span className="font-script text-lg md:text-xl text-foreground/80 tracking-wide">
+                  <span className="font-script text-lg md:text-xl text-white/90 tracking-wide">
                     day five
                   </span>
                   
                   {/* Subtle dot separator */}
-                  <span className="w-1 h-1 rounded-full bg-accent/40" />
+                  <span className="w-1 h-1 rounded-full bg-[hsl(45,70%,60%)]/60" />
                   
-                  <span className="text-xs md:text-sm text-muted-foreground font-body tracking-wider uppercase">
+                  <span className="text-xs md:text-sm text-white/60 font-body tracking-wider uppercase">
                     of brewing
                   </span>
                 </motion.div>
@@ -176,7 +202,7 @@ const Index = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.2, type: "spring", bounce: 0.3 }}
-                  className="font-script text-2xl md:text-3xl text-accent mb-2 md:mb-3"
+                  className="font-script text-2xl md:text-3xl text-[hsl(45,80%,70%)] mb-2 md:mb-3"
                 >
                   a coffee&apos;s on me
                 </motion.p>
@@ -185,7 +211,8 @@ const Index = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-foreground leading-tight text-balance [text-shadow:var(--text-shadow-soft)]"
+                  className="text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-white leading-tight text-balance"
+                  style={{ textShadow: "0 2px 20px hsl(270 50% 20% / 0.5)" }}
                 >
                   You&apos;ve supported me on LinkedIn this year.
                 </motion.h1>
@@ -194,7 +221,7 @@ const Index = () => {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5 }}
-                  className="mt-3 md:mt-4 text-base md:text-xl text-muted-foreground font-display italic"
+                  className="mt-3 md:mt-4 text-base md:text-xl text-white/70 font-display italic"
                 >
                   Let me buy you a virtual coffee ☕
                 </motion.p>
@@ -231,7 +258,13 @@ const Index = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="What's your name?"
-                  className="coffee-input text-center"
+                  className="w-full px-5 py-4 text-base text-center rounded-2xl font-body transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[hsl(45,70%,60%)]/50"
+                  style={{
+                    background: "hsl(270 40% 20% / 0.8)",
+                    border: "1px solid hsl(270 30% 50% / 0.3)",
+                    color: "white",
+                    backdropFilter: "blur(10px)",
+                  }}
                   maxLength={30}
                   autoComplete="name"
                 />
@@ -240,14 +273,19 @@ const Index = () => {
                   type="submit"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
-                  className="coffee-button w-full"
+                  className="w-full px-6 py-4 text-base font-medium rounded-2xl transition-all duration-200"
+                  style={{
+                    background: "linear-gradient(135deg, hsl(35 65% 50%) 0%, hsl(25 60% 42%) 100%)",
+                    color: "white",
+                    boxShadow: "0 4px 20px hsl(30 60% 30% / 0.4), 0 0 40px hsl(35 70% 50% / 0.15)",
+                  }}
                 >
                   Pour my coffee ☕
                 </motion.button>
                 
                 <Link
                   to="/dashboard"
-                  className="block text-center text-xs text-muted-foreground/70 hover:text-accent transition-colors underline underline-offset-2"
+                  className="block text-center text-xs text-white/50 hover:text-[hsl(45,70%,70%)] transition-colors underline underline-offset-2"
                 >
                   View all coffee recipients →
                 </Link>
@@ -264,7 +302,7 @@ const Index = () => {
                 exit={{ opacity: 0 }}
                 className="text-center"
               >
-                <p className="text-muted-foreground font-body animate-pulse">
+                <p className="text-white/70 font-body animate-pulse">
                   Brewing your coffee...
                 </p>
               </motion.div>
@@ -286,13 +324,13 @@ const Index = () => {
           transition={{ delay: 1.5 }}
           className="mt-6 text-center"
         >
-          <p className="text-xs text-muted-foreground/50 font-body">
+          <p className="text-xs text-white/40 font-body">
             Made with warmth by{" "}
             <a
               href="https://www.linkedin.com/in/rasaljayasinghe/"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-accent transition-colors underline underline-offset-2"
+              className="hover:text-[hsl(45,70%,70%)] transition-colors underline underline-offset-2"
             >
               Rasal Jayasinghe
             </a>
