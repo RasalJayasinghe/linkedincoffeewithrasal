@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
+import SnowParticles from "@/components/SnowParticles";
+import ReindeerSleigh from "@/components/ReindeerSleigh";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -95,6 +97,12 @@ const Index = () => {
 
   return (
     <main className="min-h-screen bg-background overflow-hidden">
+      {/* Snow particles */}
+      <SnowParticles />
+      
+      {/* Reindeer sleigh animation */}
+      <ReindeerSleigh size="large" />
+
       {/* Ambient background elements */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/4 -left-32 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />

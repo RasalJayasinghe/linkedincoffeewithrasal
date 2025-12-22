@@ -97,7 +97,7 @@ const ChristmasCookiePage = () => {
       <SnowParticles />
       
       {/* Reindeer sleigh animation */}
-      <ReindeerSleigh />
+      <ReindeerSleigh size="large" />
 
       {/* Vignette overlay */}
       <div 
