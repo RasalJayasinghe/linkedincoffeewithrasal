@@ -256,37 +256,3 @@
 .animate-warm-pulse {
   animation: warm-pulse 3s ease-in-out infinite;
 }
-
-/* Sleigh ride animation */
-@keyframes sleigh-ride {
-  0% {
-    transform: translateX(-25vw) translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-  8% {
-    transform: translateX(-5vw) translateY(-3vh) rotate(-2deg);
-    opacity: 1;
-  }
-  35% {
-    transform: translateX(35vw) translateY(-6vh) rotate(-4deg);
-  }
-  55% {
-    transform: translateX(70vw) translateY(-2vh) rotate(-1deg);
-  }
-  75% {
-    transform: translateX(115vw) translateY(-4vh) rotate(1deg);
-    opacity: 1;
-  }
-  82% {
-    transform: translateX(135vw) translateY(0) rotate(3deg);
-    opacity: 0;
-  }
-  100% {
-    transform: translateX(135vw) translateY(0) rotate(3deg);
-    opacity: 0;
-  }
-}
-
-.animate-sleigh-ride {
-  animation: sleigh-ride 22s linear infinite;
-}
