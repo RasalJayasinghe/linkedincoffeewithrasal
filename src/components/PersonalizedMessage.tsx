@@ -20,7 +20,7 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="text-lg text-muted-foreground font-body"
+          className="text-lg text-white/70 font-body"
         >
           Cheers,
         </motion.p>
@@ -29,7 +29,8 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.7, duration: 0.5 }}
-          className="text-4xl md:text-5xl font-display font-semibold text-foreground"
+          className="text-4xl md:text-5xl font-display font-semibold text-white"
+          style={{ textShadow: "0 2px 20px hsl(270 50% 20% / 0.6)" }}
         >
           {name} <span className="inline-block animate-gentle-float">☕</span>
         </motion.h2>
@@ -43,13 +44,13 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
       >
         <TypeWriter
           text="Thanks for being part of my LinkedIn journey this year."
-          className="text-lg text-foreground/80 font-body leading-relaxed"
+          className="text-lg text-white font-body leading-relaxed"
           delay={1000}
           speed={30}
         />
         <TypeWriter
           text="This coffee is for every like, comment, and silent support."
-          className="text-muted-foreground font-body"
+          className="text-white/80 font-body"
           delay={2500}
           speed={25}
         />
@@ -65,7 +66,7 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
           <CoffeeCard name={name} />
           <LinkedInShareButton name={name} />
         </div>
-        <p className="text-sm text-muted-foreground/60">
+        <p className="text-sm text-white/60">
           Download your personalized card, then share it on LinkedIn!
         </p>
       </motion.div>
@@ -74,7 +75,7 @@ const PersonalizedMessage = ({ name }: PersonalizedMessageProps) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 4.3 }}
-        className="text-sm text-muted-foreground/60 font-body pt-8"
+        className="text-sm text-white/50 font-body pt-8"
       >
         Calories: 0 • Gratitude: Infinite
       </motion.p>
