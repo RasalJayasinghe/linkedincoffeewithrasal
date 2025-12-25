@@ -136,6 +136,36 @@ const Index = () => {
       <ReindeerSleigh size="large" />
 
       <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-3 py-6 sm:px-4 sm:py-8 md:py-12 md:justify-center">
+        {/* Christmas Day Banner */}
+        <motion.div
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-lg mx-auto mb-4 sm:mb-6"
+        >
+          <div 
+            className="relative overflow-hidden rounded-2xl px-4 sm:px-6 py-3 sm:py-4 text-center"
+            style={{
+              background: "linear-gradient(135deg, hsl(0 70% 45% / 0.9) 0%, hsl(350 65% 35% / 0.9) 100%)",
+              border: "1px solid hsl(0 60% 60% / 0.3)",
+              boxShadow: "0 4px 30px hsl(0 70% 30% / 0.3), inset 0 1px 0 hsl(0 80% 70% / 0.2)",
+            }}
+          >
+            <div className="flex items-center justify-center gap-2 sm:gap-3">
+              <span className="text-lg sm:text-xl">🎄</span>
+              <div>
+                <p className="font-script text-lg sm:text-xl md:text-2xl text-white">
+                  Merry Christmas!
+                </p>
+                <p className="text-xs sm:text-sm text-white/80 font-body">
+                  Wishing you warmth, joy & endless cups of cheer today ✨
+                </p>
+              </div>
+              <span className="text-lg sm:text-xl">🎅</span>
+            </div>
+          </div>
+        </motion.div>
+
         <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
           {/* Day 2 Badge - Glassmorphism */}
           <AnimatePresence>
@@ -174,7 +204,7 @@ const Index = () => {
                   </svg>
                   
                   <span className="font-script text-base sm:text-lg md:text-xl text-white/90 tracking-wide">
-                    day five
+                    day eight
                   </span>
                   
                   {/* Subtle dot separator */}
