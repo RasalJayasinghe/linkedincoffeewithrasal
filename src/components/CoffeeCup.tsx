@@ -10,7 +10,7 @@ const CoffeeCup = ({ state }: CoffeeCupProps) => {
   const showSparkles = state === "served";
 
   return (
-    <div className="relative w-64 h-72 mx-auto">
+    <div className="relative w-40 h-44 sm:w-52 sm:h-56 md:w-64 md:h-72 mx-auto">
 
       {/* Sparkle effects when served */}
       {showSparkles && (

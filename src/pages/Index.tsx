@@ -98,7 +98,7 @@ const Index = () => {
 
   return (
     <main 
-      className="min-h-screen overflow-hidden relative"
+      className="min-h-[100dvh] overflow-x-hidden relative"
       style={{
         background: "radial-gradient(ellipse at top center, hsl(270, 60%, 25%) 0%, hsl(265, 55%, 18%) 35%, hsl(260, 50%, 10%) 70%, hsl(255, 45%, 6%) 100%)",
       }}
@@ -118,7 +118,7 @@ const Index = () => {
         aria-hidden="true"
       >
         <div 
-          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[500px] md:w-[700px] md:h-[700px] rounded-full opacity-[0.12]"
+          className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[300px] h-[300px] sm:w-[500px] sm:h-[500px] md:w-[700px] md:h-[700px] rounded-full opacity-[0.12]"
           style={{ 
             background: "radial-gradient(circle, hsl(35 70% 55%) 0%, hsl(280 40% 40%) 40%, transparent 70%)",
             filter: "blur(80px)",
@@ -135,16 +135,16 @@ const Index = () => {
       {/* Reindeer sleigh animation */}
       <ReindeerSleigh size="large" />
 
-      <div className="relative z-10 min-h-screen flex flex-col items-center justify-between px-3 py-6 sm:px-4 sm:py-8 md:py-12 md:justify-center">
+      <div className="relative z-10 min-h-[100dvh] flex flex-col items-center px-4 py-4 sm:px-6 sm:py-6 md:py-10">
         {/* Christmas Day Banner */}
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-lg mx-auto mb-4 sm:mb-6"
+          className="w-full max-w-md mx-auto mb-3 sm:mb-4 md:mb-6 flex-shrink-0"
         >
           <div 
-            className="relative overflow-hidden rounded-2xl px-4 sm:px-6 py-3 sm:py-4 text-center"
+            className="relative overflow-hidden rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2.5 sm:py-4 text-center"
             style={{
               background: "linear-gradient(135deg, hsl(0 70% 45% / 0.9) 0%, hsl(350 65% 35% / 0.9) 100%)",
               border: "1px solid hsl(0 60% 60% / 0.3)",
@@ -152,21 +152,21 @@ const Index = () => {
             }}
           >
             <div className="flex items-center justify-center gap-2 sm:gap-3">
-              <span className="text-lg sm:text-xl">🎄</span>
+              <span className="text-base sm:text-xl">🎄</span>
               <div>
-                <p className="font-script text-lg sm:text-xl md:text-2xl text-white">
+                <p className="font-script text-base sm:text-xl md:text-2xl text-white">
                   Merry Christmas!
                 </p>
-                <p className="text-xs sm:text-sm text-white/80 font-body">
-                  Wishing you warmth, joy & endless cups of cheer today ✨
+                <p className="text-[10px] sm:text-sm text-white/80 font-body">
+                  Wishing you warmth, joy & endless cups of cheer ✨
                 </p>
               </div>
-              <span className="text-lg sm:text-xl">🎅</span>
+              <span className="text-base sm:text-xl">🎅</span>
             </div>
           </div>
         </motion.div>
 
-        <div className="w-full max-w-lg mx-auto flex-1 flex flex-col justify-center md:flex-none">
+        <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
           {/* Day 2 Badge - Glassmorphism */}
           <AnimatePresence>
             {state !== "served" && (
@@ -226,13 +226,13 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5 }}
-                className="text-center mb-4 sm:mb-6 md:mb-12"
+                className="text-center mb-3 sm:mb-5 md:mb-8"
               >
                 <motion.p
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.2, type: "spring", bounce: 0.3 }}
-                  className="font-script text-xl sm:text-2xl md:text-3xl text-[hsl(45,80%,70%)] mb-1.5 sm:mb-2 md:mb-3"
+                  className="font-script text-lg sm:text-2xl md:text-3xl text-[hsl(45,80%,70%)] mb-1 sm:mb-2"
                 >
                   a coffee&apos;s on me
                 </motion.p>
@@ -241,7 +241,7 @@ const Index = () => {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
-                  className="text-xl sm:text-2xl md:text-4xl lg:text-5xl font-display font-semibold text-white leading-tight text-balance px-2"
+                  className="text-lg sm:text-2xl md:text-4xl font-display font-semibold text-white leading-snug text-balance"
                   style={{ textShadow: "0 2px 20px hsl(270 50% 20% / 0.5)" }}
                 >
                   You&apos;ve supported me on LinkedIn this year.
@@ -262,7 +262,7 @@ const Index = () => {
           {/* Coffee Cup */}
           <motion.div
             layout
-            className="mb-4 sm:mb-6 md:mb-10"
+            className="mb-3 sm:mb-5 md:mb-8"
             animate={{
               scale: state === "served" ? 0.9 : 1,
               y: state === "served" ? -20 : 0,
@@ -352,7 +352,7 @@ const Index = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="mt-6 text-center"
+          className="mt-auto pt-4 pb-2 text-center flex-shrink-0"
         >
           <p className="text-xs text-white/40 font-body">
             Made with warmth by{" "}
