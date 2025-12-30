@@ -254,7 +254,7 @@ const Index = () => {
                   </svg>
                   
                   <span className="font-script text-base sm:text-lg md:text-xl text-white/90 tracking-wide">
-                    day eight
+                    day thirteen
                   </span>
                   
                   {/* Subtle dot separator */}
