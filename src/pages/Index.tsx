@@ -126,7 +126,37 @@ const Index = () => {
 
       <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10 md:py-12">
         <div className="w-full max-w-md mx-auto flex flex-col items-center">
-          {/* Brewing Complete Badge - Gamified */}
+          {/* New Year Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: -30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full mb-6 sm:mb-8"
+          >
+            <div 
+              className="relative overflow-hidden rounded-xl sm:rounded-2xl px-4 sm:px-6 py-3 sm:py-4 text-center"
+              style={{
+                background: "linear-gradient(135deg, hsl(40 80% 50% / 0.9) 0%, hsl(25 75% 40% / 0.9) 100%)",
+                border: "1px solid hsl(40 70% 60% / 0.3)",
+                boxShadow: "0 4px 30px hsl(35 70% 30% / 0.4), inset 0 1px 0 hsl(45 80% 70% / 0.3)",
+              }}
+            >
+              <div className="flex items-center justify-center gap-2 sm:gap-3">
+                <span className="text-base sm:text-xl">🎊</span>
+                <div>
+                  <p className="font-script text-base sm:text-xl md:text-2xl text-white">
+                    Happy New Year 2026!
+                  </p>
+                  <p className="text-[10px] sm:text-sm text-white/90 font-body">
+                    Here's to new beginnings & warm cups ahead ✨
+                  </p>
+                </div>
+                <span className="text-base sm:text-xl">🥂</span>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* Brewing Complete Badge */}
           <AnimatePresence>
             {state !== "served" && (
               <motion.div
@@ -134,7 +164,7 @@ const Index = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="flex justify-center mb-4 sm:mb-6 md:mb-8"
+                className="flex justify-center mb-6 sm:mb-8"
               >
                 <motion.div
                   animate={{ scale: [1, 1.02, 1] }}
@@ -150,73 +180,15 @@ const Index = () => {
                     shadow-lg shadow-amber-500/10
                     ring-1 ring-amber-300/20"
                 >
-                  {/* Trophy icon */}
                   <span className="text-lg sm:text-xl">🏆</span>
-                  
                   <span className="font-script text-base sm:text-lg md:text-xl text-amber-200 tracking-wide">
                     brewing complete!
                   </span>
-                  
-                  {/* Checkmark */}
                   <span className="text-green-400">✓</span>
                 </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* Header - always visible but fades when served */}
-          <AnimatePresence mode="wait">
-            {state !== "served" && (
-              <motion.header
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5 }}
-                className="text-center mb-3 sm:mb-5 md:mb-8"
-              >
-                <motion.p
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.2, type: "spring", bounce: 0.3 }}
-                  className="font-script text-lg sm:text-2xl md:text-3xl text-[hsl(45,80%,70%)] mb-1 sm:mb-2"
-                >
-                  a coffee&apos;s on me
-                </motion.p>
-                
-                <motion.h1
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="text-lg sm:text-2xl md:text-4xl font-display font-semibold text-white leading-snug text-balance"
-                  style={{ textShadow: "0 2px 20px hsl(270 50% 20% / 0.5)" }}
-                >
-                  Thank you for supporting me on LinkedIn this year!
-                </motion.h1>
-                
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="mt-2 sm:mt-3 md:mt-4 text-sm sm:text-base md:text-xl text-white/70 font-display italic"
-                >
-                  The coffee shop is now closed for the season ☕
-                </motion.p>
-              </motion.header>
-            )}
-          </AnimatePresence>
-
-          {/* Coffee Cup */}
-          <motion.div
-            layout
-            className="mb-3 sm:mb-5 md:mb-8"
-            animate={{
-              scale: state === "served" ? 0.9 : 1,
-              y: state === "served" ? -20 : 0,
-            }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            <CoffeeCup state={state} />
-          </motion.div>
 
           {/* Brewing Closed Message - Gamified */}
           <AnimatePresence mode="wait">
