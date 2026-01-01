@@ -124,8 +124,8 @@ const Index = () => {
       </div>
 
 
-      <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10 md:py-12">
-        <div className="w-full max-w-md mx-auto flex flex-col items-center">
+      <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-6 sm:px-6 sm:py-8 md:py-12">
+        <div className="w-full max-w-[90%] sm:max-w-md mx-auto flex flex-col items-center flex-1 justify-center">
           {/* New Year Banner */}
           <motion.div
             initial={{ opacity: 0, y: -30 }}
@@ -310,7 +310,7 @@ const Index = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="mt-auto pt-4 pb-2 text-center flex-shrink-0"
+          className="absolute bottom-4 left-0 right-0 text-center"
         >
           <p className="text-xs text-white/40 font-body">
             Made with warmth by{" "}
