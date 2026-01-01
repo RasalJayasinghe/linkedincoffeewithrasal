@@ -4,9 +4,6 @@ import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
-import SnowParticles from "@/components/SnowParticles";
-import ChristmasDecorations from "@/components/ChristmasDecorations";
-import newYear2026 from "@/assets/2026.png";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
@@ -126,97 +123,9 @@ const Index = () => {
         />
       </div>
 
-      {/* Christmas decorations (snowflakes, baubles, stars) */}
-      <ChristmasDecorations />
 
-      {/* Snow particles */}
-      <SnowParticles />
-      
-      {/* Animated 2026 floating across screen */}
-      <div 
-        className="fixed top-6 md:top-10 left-0 right-0 pointer-events-none overflow-hidden z-5"
-        aria-hidden="true"
-      >
-        <motion.div
-          className="relative"
-          initial={{ x: "-20vw" }}
-          animate={{ 
-            x: ["calc(-20vw)", "calc(120vw)"],
-            y: [0, -10, 0, 8, 0],
-          }}
-          transition={{
-            x: {
-              duration: 18,
-              repeat: Infinity,
-              ease: "linear",
-              repeatDelay: 6,
-            },
-            y: {
-              duration: 3,
-              repeat: Infinity,
-              ease: "easeInOut",
-            },
-          }}
-        >
-          <motion.img
-            src={newYear2026}
-            alt=""
-            className="w-20 h-auto sm:w-28 md:w-36 opacity-90"
-            style={{
-              filter: "drop-shadow(0 4px 20px hsl(35 90% 50% / 0.5))",
-            }}
-            animate={{
-              rotate: [-3, 3, -3],
-              scale: [1, 1.02, 1],
-            }}
-            transition={{
-              rotate: {
-                duration: 2.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-              scale: {
-                duration: 2,
-                repeat: Infinity,
-                ease: "easeInOut",
-              },
-            }}
-          />
-        </motion.div>
-      </div>
-
-      <div className="relative z-10 min-h-[100dvh] flex flex-col items-center px-4 py-4 sm:px-6 sm:py-6 md:py-10">
-        {/* New Year Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: -30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md mx-auto mb-3 sm:mb-4 md:mb-6 flex-shrink-0"
-        >
-          <div 
-            className="relative overflow-hidden rounded-xl sm:rounded-2xl px-3 sm:px-6 py-2.5 sm:py-4 text-center"
-            style={{
-              background: "linear-gradient(135deg, hsl(40 80% 50% / 0.9) 0%, hsl(25 75% 40% / 0.9) 100%)",
-              border: "1px solid hsl(40 70% 60% / 0.3)",
-              boxShadow: "0 4px 30px hsl(35 70% 30% / 0.4), inset 0 1px 0 hsl(45 80% 70% / 0.3)",
-            }}
-          >
-            <div className="flex items-center justify-center gap-2 sm:gap-3">
-              <span className="text-base sm:text-xl">🎊</span>
-              <div>
-                <p className="font-script text-base sm:text-xl md:text-2xl text-white">
-                  Happy New Year 2026!
-                </p>
-                <p className="text-[10px] sm:text-sm text-white/90 font-body">
-                  Last day of 2025 — here's to new beginnings & warm cups ahead ✨
-                </p>
-              </div>
-              <span className="text-base sm:text-xl">🥂</span>
-            </div>
-          </div>
-        </motion.div>
-
-        <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
+      <div className="relative z-10 min-h-[100dvh] flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-10 md:py-12">
+        <div className="w-full max-w-md mx-auto flex flex-col items-center">
           {/* Brewing Complete Badge - Gamified */}
           <AnimatePresence>
             {state !== "served" && (
@@ -274,7 +183,7 @@ const Index = () => {
                   a coffee&apos;s on me
                 </motion.p>
                 
-              <motion.h1
+                <motion.h1
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
