@@ -217,7 +217,7 @@ const Index = () => {
         </motion.div>
 
         <div className="w-full max-w-md mx-auto flex-1 flex flex-col justify-center">
-          {/* Day 2 Badge - Glassmorphism */}
+          {/* Brewing Complete Badge - Gamified */}
           <AnimatePresence>
             {state !== "served" && (
               <motion.div
@@ -228,41 +228,28 @@ const Index = () => {
                 className="flex justify-center mb-4 sm:mb-6 md:mb-8"
               >
                 <motion.div
-                  animate={{ y: [0, -3, 0] }}
+                  animate={{ scale: [1, 1.02, 1] }}
                   transition={{
-                    duration: 4,
+                    duration: 3,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
                   className="group inline-flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full 
-                    bg-white/10 
+                    bg-gradient-to-r from-amber-500/20 to-orange-500/20
                     backdrop-blur-xl 
-                    border border-white/20
-                    shadow-sm
-                    ring-1 ring-white/10
-                    transition-all duration-300
-                    hover:bg-white/15
-                    hover:shadow-md"
+                    border border-amber-400/30
+                    shadow-lg shadow-amber-500/10
+                    ring-1 ring-amber-300/20"
                 >
-                  {/* Subtle sparkle icon */}
-                  <svg 
-                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[hsl(45,85%,70%)] transition-transform duration-300 group-hover:rotate-12" 
-                    viewBox="0 0 24 24" 
-                    fill="currentColor"
-                  >
-                    <path d="M12 2L13.09 8.26L19 7L14.74 11.26L21 14L14.74 15.09L19 21L12 17.5L5 21L9.26 15.09L3 14L9.26 11.26L5 7L10.91 8.26L12 2Z" />
-                  </svg>
+                  {/* Trophy icon */}
+                  <span className="text-lg sm:text-xl">🏆</span>
                   
-                  <span className="font-script text-base sm:text-lg md:text-xl text-white/90 tracking-wide">
-                    day thirteen
+                  <span className="font-script text-base sm:text-lg md:text-xl text-amber-200 tracking-wide">
+                    brewing complete!
                   </span>
                   
-                  {/* Subtle dot separator */}
-                  <span className="w-1 h-1 rounded-full bg-[hsl(45,70%,60%)]/60" />
-                  
-                  <span className="text-[10px] sm:text-xs md:text-sm text-white/60 font-body tracking-wider uppercase">
-                    of brewing
-                  </span>
+                  {/* Checkmark */}
+                  <span className="text-green-400">✓</span>
                 </motion.div>
               </motion.div>
             )}
@@ -287,14 +274,14 @@ const Index = () => {
                   a coffee&apos;s on me
                 </motion.p>
                 
-                <motion.h1
+              <motion.h1
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.3 }}
                   className="text-lg sm:text-2xl md:text-4xl font-display font-semibold text-white leading-snug text-balance"
                   style={{ textShadow: "0 2px 20px hsl(270 50% 20% / 0.5)" }}
                 >
-                  You&apos;ve supported me on LinkedIn this year.
+                  Thank you for supporting me on LinkedIn this year!
                 </motion.h1>
                 
                 <motion.p
@@ -303,7 +290,7 @@ const Index = () => {
                   transition={{ delay: 0.5 }}
                   className="mt-2 sm:mt-3 md:mt-4 text-sm sm:text-base md:text-xl text-white/70 font-display italic"
                 >
-                  Let me buy you a virtual coffee ☕
+                  The coffee shop is now closed for the season ☕
                 </motion.p>
               </motion.header>
             )}
@@ -322,54 +309,94 @@ const Index = () => {
             <CoffeeCup state={state} />
           </motion.div>
 
-          {/* Input Form - only show in idle state */}
+          {/* Brewing Closed Message - Gamified */}
           <AnimatePresence mode="wait">
             {state === "idle" && (
-              <motion.form
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ delay: 0.6, duration: 0.5 }}
-                onSubmit={handlePourCoffee}
-                className="space-y-2.5 sm:space-y-3 md:space-y-4 px-1"
+                className="space-y-4 sm:space-y-5 md:space-y-6 px-1 text-center"
               >
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="What's your name?"
-                  className="w-full px-4 sm:px-5 py-3 sm:py-4 text-sm sm:text-base text-center rounded-xl sm:rounded-2xl font-body transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[hsl(45,70%,60%)]/50"
+                {/* Closing message card */}
+                <motion.div
+                  className="relative overflow-hidden rounded-xl sm:rounded-2xl px-4 sm:px-6 py-4 sm:py-6"
                   style={{
-                    background: "hsl(270 40% 20% / 0.8)",
+                    background: "linear-gradient(135deg, hsl(270 40% 20% / 0.9) 0%, hsl(280 35% 15% / 0.9) 100%)",
                     border: "1px solid hsl(270 30% 50% / 0.3)",
-                    color: "white",
                     backdropFilter: "blur(10px)",
                   }}
-                  maxLength={30}
-                  autoComplete="name"
-                />
-                
-                <motion.button
-                  type="submit"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full px-5 sm:px-6 py-3 sm:py-4 text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl transition-all duration-200"
-                  style={{
-                    background: "linear-gradient(135deg, hsl(35 65% 50%) 0%, hsl(25 60% 42%) 100%)",
-                    color: "white",
-                    boxShadow: "0 4px 20px hsl(30 60% 30% / 0.4), 0 0 40px hsl(35 70% 50% / 0.15)",
+                  animate={{ 
+                    boxShadow: [
+                      "0 4px 30px hsl(270 50% 30% / 0.3)",
+                      "0 4px 40px hsl(270 50% 40% / 0.4)",
+                      "0 4px 30px hsl(270 50% 30% / 0.3)",
+                    ]
                   }}
+                  transition={{ duration: 3, repeat: Infinity }}
                 >
-                  Pour my coffee ☕
-                </motion.button>
-                
-                <Link
-                  to="/dashboard"
-                  className="block text-center text-[10px] sm:text-xs text-white/50 hover:text-[hsl(45,70%,70%)] transition-colors underline underline-offset-2"
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.8, type: "spring", bounce: 0.5 }}
+                    className="text-3xl sm:text-4xl mb-3"
+                  >
+                    ☕✨
+                  </motion.div>
+                  
+                  <h3 className="font-script text-xl sm:text-2xl md:text-3xl text-[hsl(45,80%,70%)] mb-2">
+                    Brewing Season Complete!
+                  </h3>
+                  
+                  <p className="text-sm sm:text-base text-white/80 font-body leading-relaxed">
+                    We will meet all of you sometime again!
+                  </p>
+                  
+                  <p className="text-xs sm:text-sm text-white/60 font-body mt-2">
+                    Thank you for being part of this journey 💛
+                  </p>
+                </motion.div>
+
+                {/* Coffee Recipients Button - More Focused */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 1 }}
+                  className="space-y-3"
                 >
-                  View all coffee recipients →
-                </Link>
-              </motion.form>
+                  <Link
+                    to="/dashboard"
+                    className="group block"
+                  >
+                    <motion.div
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="w-full px-5 sm:px-6 py-3.5 sm:py-4 text-sm sm:text-base font-medium rounded-xl sm:rounded-2xl transition-all duration-200"
+                      style={{
+                        background: "linear-gradient(135deg, hsl(35 65% 50%) 0%, hsl(25 60% 42%) 100%)",
+                        color: "white",
+                        boxShadow: "0 4px 20px hsl(30 60% 30% / 0.4), 0 0 40px hsl(35 70% 50% / 0.2)",
+                      }}
+                    >
+                      <span className="flex items-center justify-center gap-2">
+                        <span>☕</span>
+                        <span>See Who Had Coffee With Rasal</span>
+                        <span className="group-hover:translate-x-1 transition-transform">→</span>
+                      </span>
+                    </motion.div>
+                  </Link>
+                  
+                  <motion.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 1.3 }}
+                    className="text-xs sm:text-sm text-white/50 font-body italic"
+                  >
+                    Stay tuned to know who had a coffee with Rasal ✨
+                  </motion.p>
+                </motion.div>
+              </motion.div>
             )}
           </AnimatePresence>
 
