@@ -192,14 +192,14 @@ const Experience = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0, transition: { delay: 0.6 } }}
             exit={{ opacity: 0, y: 20 }}
-            className={`absolute bottom-4 inset-x-0 mx-auto w-[min(92vw,440px)] p-4 ${glass}`}
+            className={`absolute bottom-4 inset-x-0 mx-auto w-[min(92vw,440px)] p-4 [@media(max-height:500px)]:bottom-2 [@media(max-height:500px)]:p-2.5 ${glass}`}
           >
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="mb-3 [@media(max-height:500px)]:mb-1.5 flex items-center justify-between gap-3">
               <div>
                 <p className="font-display text-lg">
                   {recipients.length} {recipients.length === 1 ? "coffee" : "coffees"} brewed
                 </p>
-                <p className="text-xs text-amber-100/60">
+                <p className="text-xs text-amber-100/60 [@media(max-height:500px)]:hidden">
                   New names get chalked up live.
                   {local && " Showing coffees saved on this device while the live database is offline."}
                 </p>

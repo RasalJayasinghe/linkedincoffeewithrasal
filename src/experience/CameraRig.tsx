@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { Phase, View } from "./constants";
+import { BOARD_LAYOUTS, BOARD_SPOT, Phase, View } from "./constants";
 
 type V3 = [number, number, number];
 
@@ -14,10 +14,23 @@ const SHOTS: Record<Phase, { pos: V3; look: V3 }> = {
   served: { pos: [0, 1.66, 1.9], look: [0, 1.0, 0.35] },
 };
 
-const BOARD_SHOTS: Record<"wide" | "tall", { pos: V3; look: V3 }> = {
-  wide: { pos: [4.35, 2.2, 0.84], look: [4.35, 2.2, -2.6] },
-  tall: { pos: [4.35, 2.22, 2.64], look: [4.35, 2.22, -2.6] },
-};
+const HEADER_PX = 72;
+const FRAME_PAD = 0.2;
+
+// Frame the board inside the band left between the header and the board panel.
+function boardShot(width: number, height: number, fov: number): { pos: V3; look: V3 } {
+  const tall = width < height;
+  const short = !tall && height < 500;
+  const [bw, bh] = BOARD_LAYOUTS[tall ? "tall" : "wide"].size;
+  const panelPx = short ? 110 : tall ? 210 : 170;
+  const top = HEADER_PX / height;
+  const band = 1 - top - panelPx / height;
+  const aspect = width / height;
+  const viewH = Math.max((bh + FRAME_PAD) / band, (bw + FRAME_PAD) / (aspect * 0.92));
+  const dist = viewH / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
+  const y = BOARD_SPOT.y + (top + band / 2 - 0.5) * viewH;
+  return { pos: [BOARD_SPOT.x, y, BOARD_SPOT.z + dist], look: [BOARD_SPOT.x, y, BOARD_SPOT.z] };
+}
 
 const CameraRig = ({ phase, view }: { phase: Phase; view: View }) => {
   const look = useRef(new THREE.Vector3(0, 1.7, 0));
@@ -27,7 +40,8 @@ const CameraRig = ({ phase, view }: { phase: Phase; view: View }) => {
   useFrame((state, dt) => {
     const onBoard = view === "board";
     const portrait = state.size.width < state.size.height;
-    const shot = onBoard ? BOARD_SHOTS[portrait ? "tall" : "wide"] : SHOTS[phase];
+    const fov = (state.camera as THREE.PerspectiveCamera).fov;
+    const shot = onBoard ? boardShot(state.size.width, state.size.height, fov) : SHOTS[phase];
     pos.current.set(...shot.pos);
     tgtLook.current.set(...shot.look);
     if (portrait && !onBoard) {
