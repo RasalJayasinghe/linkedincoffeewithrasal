@@ -62,7 +62,8 @@ export async function makeKeepsake(name: string, shot: HTMLCanvasElement | null)
   ctx.strokeStyle = "rgba(232,190,140,0.45)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(36, 36, SIZE - 72, SIZE - 72, 28);
+  if (ctx.roundRect) ctx.roundRect(36, 36, SIZE - 72, SIZE - 72, 28);
+  else ctx.rect(36, 36, SIZE - 72, SIZE - 72);
   ctx.stroke();
 
   ctx.textAlign = "center";
