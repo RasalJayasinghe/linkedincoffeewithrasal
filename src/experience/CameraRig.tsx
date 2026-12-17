@@ -16,6 +16,8 @@ const SHOTS: Record<Phase, { pos: V3; look: V3 }> = {
 
 const HEADER_PX = 72;
 const FRAME_PAD = 0.2;
+// Fog in CafeScene starts at 7, so stay well inside it even on very short screens.
+const MAX_BOARD_DIST = 6.5;
 
 // Frame the board inside the band left between the header and the board panel.
 function boardShot(width: number, height: number, fov: number): { pos: V3; look: V3 } {
@@ -24,10 +26,12 @@ function boardShot(width: number, height: number, fov: number): { pos: V3; look:
   const [bw, bh] = BOARD_LAYOUTS[tall ? "tall" : "wide"].size;
   const panelPx = short ? 110 : tall ? 210 : 170;
   const top = HEADER_PX / height;
-  const band = 1 - top - panelPx / height;
+  const band = Math.max(0.35, 1 - top - panelPx / height);
   const aspect = width / height;
-  const viewH = Math.max((bh + FRAME_PAD) / band, (bw + FRAME_PAD) / (aspect * 0.92));
-  const dist = viewH / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
+  const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+  const fitH = Math.max((bh + FRAME_PAD) / band, (bw + FRAME_PAD) / (aspect * 0.92));
+  const dist = Math.min(MAX_BOARD_DIST, fitH / (2 * tanHalf));
+  const viewH = 2 * dist * tanHalf;
   const y = BOARD_SPOT.y + (top + band / 2 - 0.5) * viewH;
   return { pos: [BOARD_SPOT.x, y, BOARD_SPOT.z + dist], look: [BOARD_SPOT.x, y, BOARD_SPOT.z] };
 }
