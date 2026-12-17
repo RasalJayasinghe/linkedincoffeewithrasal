@@ -137,7 +137,7 @@ const KeepsakeActions = ({ name }: { name: string }) => {
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0.92, y: 16 }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-[min(92vw,460px)] rounded-2xl border border-amber-100/15 bg-[#1a0f0a]/90 p-4 text-amber-50 shadow-2xl"
+                className="relative max-h-full w-[min(92vw,460px)] overflow-y-auto rounded-2xl border border-amber-100/15 bg-[#1a0f0a]/90 p-4 text-amber-50 shadow-2xl"
               >
                 <button
                   onClick={() => setOpen(false)}
@@ -146,7 +146,7 @@ const KeepsakeActions = ({ name }: { name: string }) => {
                 >
                   <X className="h-4 w-4" />
                 </button>
-                <div className="aspect-square overflow-hidden rounded-xl bg-[#120a06]">
+                <div className="mx-auto aspect-square max-w-[max(10rem,calc(100dvh-11rem))] overflow-hidden rounded-xl bg-[#120a06]">
                   {card ? (
                     <img src={card.url} alt={`Keepsake coffee card for ${name}`} className="h-full w-full object-cover" />
                   ) : (
