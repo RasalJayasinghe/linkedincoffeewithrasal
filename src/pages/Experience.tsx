@@ -2,8 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Coffee, NotebookPen, RotateCcw, Search, Smartphone, Sparkles, X } from "lucide-react";
-import LinkedInShareButton from "@/components/LinkedInShareButton";
-import CoffeeCard from "@/components/CoffeeCard";
+import KeepsakeActions from "@/experience/KeepsakeActions";
 import { BOARD_LAYOUTS, PHASE_DURATIONS, Phase, View } from "@/experience/constants";
 import { addRecipient, fetchRecipients, isLocalMode, Recipient, subscribeRecipients } from "@/experience/recipients";
 import { playClink } from "@/experience/audio";
@@ -300,8 +299,7 @@ const Experience = () => {
               <button onClick={cheers} className="flex items-center gap-2 rounded-xl bg-amber-500/90 px-4 py-3 font-medium text-black">
                 <Sparkles className="h-4 w-4" /> Cheers
               </button>
-              <LinkedInShareButton name={name} />
-              <CoffeeCard name={name} />
+              <KeepsakeActions name={name} />
             </div>
             <div className="mt-3 flex flex-wrap gap-4 text-sm text-amber-100/70">
               <button onClick={openBoard} className="flex items-center gap-1 hover:text-amber-50">

@@ -191,6 +191,7 @@ const Cup = ({ phase, name, cheersKey }: CupProps) => {
   return (
     <group
       ref={root}
+      name="served-cup"
       position={MACHINE_SPOT}
       onPointerDown={onDown}
       onPointerMove={onMove}

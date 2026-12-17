@@ -1,3 +1,4 @@
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export interface Recipient {
@@ -10,6 +11,16 @@ const LOCAL_KEY = "coffee_recipients_local";
 const channelName = "coffee-recipients-local";
 
 let mode: "remote" | "local" | "unknown" = "unknown";
+let remoteChannel: RealtimeChannel | null = null;
+
+// Once the database is unreachable, stop Realtime from retrying its websocket forever.
+const goLocal = () => {
+  mode = "local";
+  if (remoteChannel) {
+    supabase.removeChannel(remoteChannel);
+    remoteChannel = null;
+  }
+};
 
 const readLocal = (): Recipient[] => {
   try {
@@ -42,7 +53,7 @@ export async function fetchRecipients(): Promise<Recipient[]> {
     return data || [];
   } catch (err) {
     console.warn("Supabase unavailable, using local recipients", err);
-    mode = "local";
+    goLocal();
     return readLocal();
   }
 }
@@ -65,7 +76,7 @@ export async function addRecipient(name: string): Promise<Recipient> {
       return data;
     } catch (err) {
       console.warn("Supabase insert failed, saving locally", err);
-      mode = "local";
+      goLocal();
     }
   }
   writeLocal([local, ...readLocal()]);
@@ -74,20 +85,27 @@ export async function addRecipient(name: string): Promise<Recipient> {
 }
 
 export function subscribeRecipients(onInsert: (r: Recipient) => void): () => void {
-  const channel = supabase
-    .channel("coffee-realtime-3d")
-    .on(
-      "postgres_changes",
-      { event: "INSERT", schema: "public", table: "coffee_recipients" },
-      (payload) => onInsert(payload.new as Recipient),
-    )
-    .subscribe();
+  const channel =
+    mode === "local"
+      ? null
+      : supabase
+          .channel("coffee-realtime-3d")
+          .on(
+            "postgres_changes",
+            { event: "INSERT", schema: "public", table: "coffee_recipients" },
+            (payload) => onInsert(payload.new as Recipient),
+          )
+          .subscribe();
+  remoteChannel = channel;
 
   const onLocal = (e: MessageEvent<Recipient>) => onInsert(e.data);
   broadcast?.addEventListener("message", onLocal);
 
   return () => {
-    supabase.removeChannel(channel);
+    if (channel && remoteChannel === channel) {
+      supabase.removeChannel(channel);
+      remoteChannel = null;
+    }
     broadcast?.removeEventListener("message", onLocal);
   };
 }

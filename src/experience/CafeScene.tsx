@@ -16,6 +16,7 @@ import Cup from "./Cup";
 import Pour from "./Pour";
 import Beans from "./Beans";
 import CameraRig from "./CameraRig";
+import CupCamera from "./CupCamera";
 import { INTRO_CAMERA } from "./constants";
 
 interface CafeSceneProps {
@@ -136,6 +137,7 @@ const CafeScene = ({
       </Suspense>
 
       <CameraRig phase={phase} view={view} />
+      <CupCamera />
 
       {!low && (
         <EffectComposer multisampling={small ? 0 : 4}>
