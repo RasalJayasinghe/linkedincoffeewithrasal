@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import confetti from "canvas-confetti";
 import CoffeeCup from "@/components/CoffeeCup";
 import PersonalizedMessage from "@/components/PersonalizedMessage";
-import { supabase } from "@/integrations/supabase/client";
+import { addRecipient } from "@/experience/recipients";
 import { toast } from "@/hooks/use-toast";
 
 type CoffeeState = "idle" | "pouring" | "served";
@@ -54,13 +54,7 @@ const Index = () => {
   };
 
   const saveRecipient = async (recipientName: string) => {
-    const { error } = await supabase
-      .from("coffee_recipients")
-      .insert({ name: recipientName });
-    
-    if (error) {
-      console.error("Error saving recipient:", error);
-    }
+    await addRecipient(recipientName);
   };
 
   const handlePourCoffee = (e: FormEvent) => {

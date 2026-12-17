@@ -1,55 +1,31 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Coffee, Users } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Link } from "react-router-dom";
-
-interface CoffeeRecipient {
-  id: string;
-  name: string;
-  created_at: string;
-}
+import { fetchRecipients, Recipient, subscribeRecipients } from "@/experience/recipients";
 
 const Dashboard = () => {
-  const [recipients, setRecipients] = useState<CoffeeRecipient[]>([]);
+  const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch initial data
-    const fetchRecipients = async () => {
-      const { data, error } = await supabase
-        .from("coffee_recipients")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching recipients:", error);
-      } else {
-        setRecipients(data || []);
+    let active = true;
+    fetchRecipients().then((list) => {
+      if (active) {
+        setRecipients(list);
+        setLoading(false);
       }
-      setLoading(false);
-    };
+    });
 
-    fetchRecipients();
-
-    // Subscribe to real-time updates
-    const channel = supabase
-      .channel("coffee-realtime")
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "coffee_recipients",
-        },
-        (payload) => {
-          setRecipients((prev) => [payload.new as CoffeeRecipient, ...prev]);
-        }
-      )
-      .subscribe();
+    const unsubscribe = subscribeRecipients((recipient) => {
+      setRecipients((previous) =>
+        previous.some((item) => item.id === recipient.id) ? previous : [recipient, ...previous],
+      );
+    });
 
     return () => {
-      supabase.removeChannel(channel);
+      active = false;
+      unsubscribe();
     };
   }, []);
 
