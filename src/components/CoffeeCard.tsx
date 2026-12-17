@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, Check, Eye, X } from "lucide-react";
 
@@ -190,6 +191,7 @@ const CoffeeCard = ({ name }: CoffeeCardProps) => {
       </div>
 
       {/* Preview Modal */}
+      {createPortal(
       <AnimatePresence>
         {showPreview && (
           <motion.div
@@ -272,7 +274,9 @@ const CoffeeCard = ({ name }: CoffeeCardProps) => {
             </motion.div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+        document.body,
+      )}
     </>
   );
 };
