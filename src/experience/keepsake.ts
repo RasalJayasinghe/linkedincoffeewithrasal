@@ -90,7 +90,7 @@ export async function makeKeepsake(name: string, shot: HTMLCanvasElement | null)
   ctx.shadowBlur = 0;
   ctx.fillStyle = "rgba(251,243,232,0.45)";
   ctx.font = `400 22px ${SANS}`;
-  ctx.fillText(window.location.host, SIZE / 2, SIZE - 62);
+  ctx.fillText(`${window.location.host}${import.meta.env.BASE_URL.replace(/\/$/, "")}`, SIZE / 2, SIZE - 62);
 
   return new Promise((resolve, reject) =>
     c.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not encode keepsake"))), "image/png"),

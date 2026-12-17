@@ -9,7 +9,7 @@ import { isTouchDevice } from "./tilt";
 
 const PREWARM_MS = 3500;
 
-const siteUrl = () => `${window.location.origin}/`;
+const siteUrl = () => new URL(import.meta.env.BASE_URL, window.location.origin).href;
 
 const postText = () =>
   `Rasal Jayasinghe just bought me a virtual coffee ☕\n\n` +

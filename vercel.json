@@ -1,0 +1,8 @@
+{
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/", "destination": "https://rasaljay.com/coffeewithrasal", "permanent": false },
+    { "source": "/:path(classic|dashboard|christmas-cookie)", "destination": "https://rasaljay.com/coffeewithrasal/:path", "permanent": false }
+  ],
+  "rewrites": [{ "source": "/coffeewithrasal/:path*", "destination": "/coffeewithrasal/index.html" }]
+}
