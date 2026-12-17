@@ -11,10 +11,9 @@ const SHOTS: Record<Phase, { pos: V3; look: V3 }> = {
   art: { pos: [-1.05, 1.95, 0.55], look: [-1.3, 1.18, -0.28] },
   writing: { pos: [-0.95, 1.38, 0.8], look: [-1.3, 1.16, -0.28] },
   sliding: { pos: [0, 1.6, 2.0], look: [-0.2, 1.15, 0.2] },
-  served: { pos: [0, 1.52, 1.6], look: [0, 1.18, 0.35] },
+  served: { pos: [0, 1.66, 1.9], look: [0, 1.0, 0.35] },
 };
 
-export const INTRO_CAMERA: V3 = [0, 2.5, 10];
 
 const CameraRig = ({ phase }: { phase: Phase }) => {
   const look = useRef(new THREE.Vector3(0, 1.7, 0));

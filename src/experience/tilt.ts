@@ -33,3 +33,6 @@ export async function requestTilt(): Promise<boolean> {
   startTilt();
   return true;
 }
+
+export const isTouchDevice = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;

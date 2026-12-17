@@ -13,7 +13,8 @@ import Room from "./Room";
 import Cup from "./Cup";
 import Pour from "./Pour";
 import Beans from "./Beans";
-import CameraRig, { INTRO_CAMERA } from "./CameraRig";
+import CameraRig from "./CameraRig";
+import { INTRO_CAMERA } from "./constants";
 
 interface CafeSceneProps {
   phase: Phase;

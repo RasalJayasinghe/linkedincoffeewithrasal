@@ -35,8 +35,14 @@ const BeanBurst = ({ count }: { count: number }) => {
   }, []);
 
   return (
-    <InstancedRigidBodies ref={bodies} instances={instances} colliders={false} restitution={0.45} friction={0.8}>
-      <BallCollider args={[0.014]} />
+    <InstancedRigidBodies
+      ref={bodies}
+      instances={instances}
+      colliders={false}
+      colliderNodes={[<BallCollider key="bean" args={[0.014]} />]}
+      restitution={0.45}
+      friction={0.8}
+    >
       <instancedMesh args={[geometry, undefined, count]} castShadow>
         <meshStandardMaterial color="#3b1f10" roughness={0.35} metalness={0.05} />
       </instancedMesh>

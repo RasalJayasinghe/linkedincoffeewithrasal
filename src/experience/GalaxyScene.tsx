@@ -16,7 +16,7 @@ const hash = (s: string, salt = 0) => {
 
 const ARMS = 3;
 
-export const galaxyPosition = (r: Recipient, index: number) => {
+const galaxyPosition = (r: Recipient, index: number) => {
   const radius = 0.9 + Math.sqrt(index) * 0.42 + hash(r.id, 1) * 0.35;
   const arm = index % ARMS;
   const angle = (arm / ARMS) * Math.PI * 2 + radius * 0.85 + (hash(r.id, 2) - 0.5) * 0.5;

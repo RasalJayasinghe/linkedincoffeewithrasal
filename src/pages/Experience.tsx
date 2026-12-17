@@ -7,7 +7,7 @@ import CoffeeCard from "@/components/CoffeeCard";
 import { PHASE_DURATIONS, Phase } from "@/experience/constants";
 import { addRecipient, fetchRecipients, isLocalMode, Recipient, subscribeRecipients } from "@/experience/recipients";
 import { playClink } from "@/experience/audio";
-import { requestTilt, startTilt, tiltNeedsPermission } from "@/experience/tilt";
+import { isTouchDevice, requestTilt, startTilt, tiltNeedsPermission } from "@/experience/tilt";
 import { hasWebGL } from "@/lib/webgl";
 
 const CafeScene = lazy(() => import("@/experience/CafeScene"));
@@ -67,7 +67,7 @@ const Experience = () => {
     if (phase !== "served") return;
     setBurstKey((k) => k + 1);
     playClink();
-    if (!tiltNeedsPermission()) {
+    if (isTouchDevice() && !tiltNeedsPermission()) {
       startTilt();
       setTiltOn(true);
     }
@@ -126,10 +126,17 @@ const Experience = () => {
         </div>
         <button
           onClick={() => setView(view === "cafe" ? "galaxy" : "cafe")}
-          className={`pointer-events-auto flex items-center gap-2 px-4 py-2 text-sm ${glass} hover:border-amber-200/40`}
+          className={`pointer-events-auto flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 text-sm ${glass} hover:border-amber-200/40`}
         >
           {view === "cafe" ? <Orbit className="h-4 w-4" /> : <Coffee className="h-4 w-4" />}
-          {view === "cafe" ? `Supporter galaxy · ${recipients.length}` : "Back to the café"}
+          {view === "cafe" ? (
+            <>
+              <span className="hidden sm:inline">Supporter galaxy ·</span>
+              <span className="sm:hidden">Galaxy ·</span> {recipients.length}
+            </>
+          ) : (
+            "Back to the café"
+          )}
         </button>
       </header>
 
@@ -142,7 +149,7 @@ const Experience = () => {
             exit={{ opacity: 0, y: 20 }}
             className={`absolute bottom-4 inset-x-0 mx-auto w-[min(92vw,420px)] p-4 ${glass}`}
           >
-            <p className="mb-1 font-display text-lg">{recipients.length} coffees served</p>
+            <p className="mb-1 font-display text-lg">{recipients.length} {recipients.length === 1 ? "coffee" : "coffees"} served</p>
             <p className="mb-3 text-xs text-amber-100/60">
               Every light is a supporter. New ones fly in live. Drag to orbit, hover to see names.
               {local && " (Showing coffees saved on this device — the live database is offline.)"}
@@ -196,17 +203,6 @@ const Experience = () => {
           </motion.form>
         )}
 
-        {view === "cafe" && CAPTIONS[phase] && (
-          <motion.div
-            key={phase}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="pointer-events-none absolute inset-x-0 bottom-10 text-center font-script text-3xl text-amber-100 drop-shadow-lg"
-          >
-            {CAPTIONS[phase]}
-          </motion.div>
-        )}
 
         {view === "cafe" && phase === "served" && (
           <motion.div
@@ -232,7 +228,7 @@ const Experience = () => {
               <button onClick={() => setView("galaxy")} className="flex items-center gap-1 hover:text-amber-50">
                 <Orbit className="h-4 w-4" /> Find yourself in the galaxy
               </button>
-              {!tiltOn && tiltNeedsPermission() && (
+              {!tiltOn && isTouchDevice() && tiltNeedsPermission() && (
                 <button
                   onClick={async () => setTiltOn(await requestTilt())}
                   className="flex items-center gap-1 hover:text-amber-50"
@@ -244,6 +240,20 @@ const Experience = () => {
                 <RotateCcw className="h-4 w-4" /> Brew another
               </button>
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence mode="wait">
+        {view === "cafe" && CAPTIONS[phase] && (
+          <motion.div
+            key={phase}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            className="pointer-events-none absolute inset-x-0 bottom-10 text-center font-script text-3xl text-amber-100 drop-shadow-lg"
+          >
+            {CAPTIONS[phase]}
           </motion.div>
         )}
       </AnimatePresence>
