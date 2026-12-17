@@ -7,7 +7,9 @@ import {
 } from "@react-three/drei";
 import { CuboidCollider, CylinderCollider, Physics } from "@react-three/rapier";
 import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { COUNTER_Y, CUP, Phase, SERVE_SPOT } from "./constants";
+import { BoardLayout, COUNTER_Y, CUP, Phase, SERVE_SPOT, View } from "./constants";
+import type { Recipient } from "./recipients";
+import Board from "./Board";
 import { ensureFonts } from "./textures";
 import Room from "./Room";
 import Cup from "./Cup";
@@ -21,13 +23,32 @@ interface CafeSceneProps {
   name: string;
   cheersKey: number;
   burstKey: number;
+  view: View;
+  recipients: Recipient[];
+  boardLayout: BoardLayout;
+  boardPage: number;
+  boardPageCount: number;
+  meId: string | null;
+  query: string;
 }
 
 const isSmallScreen = () =>
   typeof window !== "undefined" &&
   Math.min(window.innerWidth, window.innerHeight) < 600;
 
-const CafeScene = ({ phase, name, cheersKey, burstKey }: CafeSceneProps) => {
+const CafeScene = ({
+  phase,
+  name,
+  cheersKey,
+  burstKey,
+  view,
+  recipients,
+  boardLayout,
+  boardPage,
+  boardPageCount,
+  meId,
+  query,
+}: CafeSceneProps) => {
   const [fontsReady, setFontsReady] = useState(false);
   const [small] = useState(isSmallScreen);
   const [low, setLow] = useState(false);
@@ -102,9 +123,19 @@ const CafeScene = ({ phase, name, cheersKey, burstKey }: CafeSceneProps) => {
 
         <Cup phase={phase} name={name} cheersKey={cheersKey} />
         <Pour phase={phase} />
+        <Board
+          layout={boardLayout}
+          recipients={recipients}
+          page={boardPage}
+          pageCount={boardPageCount}
+          meId={meId}
+          query={query}
+          active={view === "board"}
+          fontsReady={fontsReady}
+        />
       </Suspense>
 
-      <CameraRig phase={phase} />
+      <CameraRig phase={phase} view={view} />
 
       {!low && (
         <EffectComposer multisampling={small ? 0 : 4}>

@@ -6,6 +6,7 @@ export async function ensureFonts() {
   try {
     await Promise.all([
       document.fonts.load(`700 120px ${SCRIPT_FONT}`),
+      document.fonts.load(`500 60px ${SCRIPT_FONT}`),
       document.fonts.load(`600 60px 'Playfair Display'`),
     ]);
   } catch {

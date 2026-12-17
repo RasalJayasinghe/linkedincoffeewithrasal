@@ -30,3 +30,19 @@ export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(
 export const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
 
 export const INTRO_CAMERA: [number, number, number] = [0, 2.5, 10];
+
+export type View = "cafe" | "board";
+export const BOARD_SPOT = new THREE.Vector3(4.35, 2.45, -2.56);
+
+export interface BoardLayout {
+  tall: boolean;
+  cols: number;
+  rows: number;
+  size: [number, number];
+  px: [number, number];
+}
+
+export const BOARD_LAYOUTS: Record<"wide" | "tall", BoardLayout> = {
+  wide: { tall: false, cols: 4, rows: 10, size: [2.8, 1.7], px: [2048, 1244] },
+  tall: { tall: true, cols: 2, rows: 16, size: [1.15, 2.4], px: [1024, 2138] },
+};

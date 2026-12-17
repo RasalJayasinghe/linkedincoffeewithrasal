@@ -1,17 +1,16 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Coffee, Orbit, RotateCcw, Search, Smartphone, Sparkles, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Coffee, NotebookPen, RotateCcw, Search, Smartphone, Sparkles, X } from "lucide-react";
 import LinkedInShareButton from "@/components/LinkedInShareButton";
 import CoffeeCard from "@/components/CoffeeCard";
-import { PHASE_DURATIONS, Phase } from "@/experience/constants";
+import { BOARD_LAYOUTS, PHASE_DURATIONS, Phase, View } from "@/experience/constants";
 import { addRecipient, fetchRecipients, isLocalMode, Recipient, subscribeRecipients } from "@/experience/recipients";
 import { playClink } from "@/experience/audio";
 import { isTouchDevice, requestTilt, startTilt, tiltNeedsPermission } from "@/experience/tilt";
 import { hasWebGL } from "@/lib/webgl";
 
 const CafeScene = lazy(() => import("@/experience/CafeScene"));
-const GalaxyScene = lazy(() => import("@/experience/GalaxyScene"));
 
 const NEXT: Partial<Record<Phase, Phase>> = { pouring: "art", art: "writing", writing: "sliding", sliding: "served" };
 const CAPTIONS: Partial<Record<Phase, string>> = {
@@ -27,6 +26,8 @@ const Loader = () => (
   </div>
 );
 
+const isPortrait = () => window.innerWidth < window.innerHeight;
+
 const glass = "rounded-2xl border border-amber-100/15 bg-[#1a0f0a]/70 shadow-2xl backdrop-blur-md";
 
 const Experience = () => {
@@ -38,7 +39,9 @@ const Experience = () => {
   const [cheersKey, setCheersKey] = useState(0);
   const [burstKey, setBurstKey] = useState(0);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
-  const [view, setView] = useState<"cafe" | "galaxy">("cafe");
+  const [view, setView] = useState<View>("cafe");
+  const [page, setPage] = useState<number | null>(null);
+  const [portrait, setPortrait] = useState(isPortrait);
   const [query, setQuery] = useState("");
   const [tiltOn, setTiltOn] = useState(false);
   const [local, setLocal] = useState(false);
@@ -72,6 +75,40 @@ const Experience = () => {
       setTiltOn(true);
     }
   }, [phase]);
+
+  useEffect(() => {
+    const onResize = () => setPortrait(isPortrait());
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const boardLayout = BOARD_LAYOUTS[portrait ? "tall" : "wide"];
+  const perPage = boardLayout.cols * boardLayout.rows;
+  const pageCount = Math.max(1, Math.ceil(recipients.length / perPage));
+  const boardPage = Math.min(page ?? pageCount - 1, pageCount - 1);
+
+  const ordered = useMemo(
+    () => [...recipients].sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    [recipients],
+  );
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? ordered.filter((r) => r.name.toLowerCase().includes(q)).length : 0;
+  }, [ordered, query]);
+
+  const search = (value: string) => {
+    setQuery(value);
+    const q = value.trim().toLowerCase();
+    if (!q) return;
+    const i = ordered.findIndex((r) => r.name.toLowerCase().includes(q));
+    if (i >= 0) setPage(Math.floor(i / perPage));
+  };
+
+  const openBoard = () => {
+    const mine = me ? ordered.findIndex((r) => r.id === me) : -1;
+    setPage(mine >= 0 ? Math.floor(mine / perPage) : null);
+    setView("board");
+  };
 
   const order = (e: React.FormEvent) => {
     e.preventDefault();
@@ -111,11 +148,19 @@ const Experience = () => {
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#120a06] font-body text-amber-50">
       <div className="absolute inset-0">
         <Suspense fallback={<Loader />}>
-          {view === "cafe" ? (
-            <CafeScene phase={phase} name={name} cheersKey={cheersKey} burstKey={burstKey} />
-          ) : (
-            <GalaxyScene recipients={recipients} highlightId={me} query={query} />
-          )}
+          <CafeScene
+            phase={phase}
+            name={name}
+            cheersKey={cheersKey}
+            burstKey={burstKey}
+            view={view}
+            recipients={recipients}
+            boardLayout={boardLayout}
+            boardPage={boardPage}
+            boardPageCount={pageCount}
+            meId={me}
+            query={query}
+          />
         </Suspense>
       </div>
 
@@ -125,14 +170,14 @@ const Experience = () => {
           <p className="text-xs text-amber-100/60">a thank-you from Rasal Jayasinghe</p>
         </div>
         <button
-          onClick={() => setView(view === "cafe" ? "galaxy" : "cafe")}
+          onClick={() => (view === "cafe" ? openBoard() : setView("cafe"))}
           className={`pointer-events-auto flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-2 text-sm ${glass} hover:border-amber-200/40`}
         >
-          {view === "cafe" ? <Orbit className="h-4 w-4" /> : <Coffee className="h-4 w-4" />}
+          {view === "cafe" ? <NotebookPen className="h-4 w-4" /> : <Coffee className="h-4 w-4" />}
           {view === "cafe" ? (
             <>
-              <span className="hidden sm:inline">Supporter galaxy ·</span>
-              <span className="sm:hidden">Galaxy ·</span> {recipients.length}
+              <span className="hidden sm:inline">Coffee board ·</span>
+              <span className="sm:hidden">Board ·</span> {recipients.length}
             </>
           ) : (
             "Back to the café"
@@ -141,31 +186,65 @@ const Experience = () => {
       </header>
 
       <AnimatePresence>
-        {view === "galaxy" && (
+        {view === "board" && (
           <motion.div
-            key="galaxy"
+            key="board"
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.6 } }}
             exit={{ opacity: 0, y: 20 }}
-            className={`absolute bottom-4 inset-x-0 mx-auto w-[min(92vw,420px)] p-4 ${glass}`}
+            className={`absolute bottom-4 inset-x-0 mx-auto w-[min(92vw,440px)] p-4 ${glass}`}
           >
-            <p className="mb-1 font-display text-lg">{recipients.length} {recipients.length === 1 ? "coffee" : "coffees"} served</p>
-            <p className="mb-3 text-xs text-amber-100/60">
-              Every light is a supporter. New ones fly in live. Drag to orbit, hover to see names.
-              {local && " (Showing coffees saved on this device — the live database is offline.)"}
-            </p>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="font-display text-lg">
+                  {recipients.length} {recipients.length === 1 ? "coffee" : "coffees"} brewed
+                </p>
+                <p className="text-xs text-amber-100/60">
+                  New names get chalked up live.
+                  {local && " Showing coffees saved on this device while the live database is offline."}
+                </p>
+              </div>
+              {pageCount > 1 && (
+                <div className="flex shrink-0 items-center gap-1 text-sm">
+                  <button
+                    onClick={() => setPage(Math.max(0, boardPage - 1))}
+                    disabled={boardPage === 0}
+                    aria-label="Previous page"
+                    className="rounded-lg p-1.5 hover:bg-white/10 disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="tabular-nums text-amber-100/70">
+                    {boardPage + 1}/{pageCount}
+                  </span>
+                  <button
+                    onClick={() => setPage(Math.min(pageCount - 1, boardPage + 1))}
+                    disabled={boardPage === pageCount - 1}
+                    aria-label="Next page"
+                    className="rounded-lg p-1.5 hover:bg-white/10 disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+            </div>
             <label className="flex items-center gap-2 rounded-xl bg-black/40 px-3 py-2">
               <Search className="h-4 w-4 text-amber-100/60" />
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => search(e.target.value)}
                 placeholder="Find your name"
                 className="w-full bg-transparent text-sm outline-none placeholder:text-amber-100/40"
               />
               {query && (
-                <button onClick={() => setQuery("")} aria-label="Clear search">
-                  <X className="h-4 w-4" />
-                </button>
+                <>
+                  <span className="shrink-0 text-xs text-amber-100/50">
+                    {matches} {matches === 1 ? "match" : "matches"}
+                  </span>
+                  <button onClick={() => setQuery("")} aria-label="Clear search">
+                    <X className="h-4 w-4" />
+                  </button>
+                </>
               )}
             </label>
           </motion.div>
@@ -225,8 +304,8 @@ const Experience = () => {
               <CoffeeCard name={name} />
             </div>
             <div className="mt-3 flex flex-wrap gap-4 text-sm text-amber-100/70">
-              <button onClick={() => setView("galaxy")} className="flex items-center gap-1 hover:text-amber-50">
-                <Orbit className="h-4 w-4" /> Find yourself in the galaxy
+              <button onClick={openBoard} className="flex items-center gap-1 hover:text-amber-50">
+                <NotebookPen className="h-4 w-4" /> Find your name on the board
               </button>
               {!tiltOn && isTouchDevice() && tiltNeedsPermission() && (
                 <button

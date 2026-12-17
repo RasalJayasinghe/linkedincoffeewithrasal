@@ -163,8 +163,6 @@ const Room = ({ fontsReady }: { fontsReady: boolean }) => {
       ))}
       <Shelf x={-3.6} y={2.0} />
       <Shelf x={-3.6} y={2.7} />
-      <Shelf x={3.6} y={2.0} />
-      <Shelf x={3.6} y={2.7} />
 
       {menu && (
         <group position={[0, 2.75, -2.57]}>

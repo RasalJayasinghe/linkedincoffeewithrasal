@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { Phase } from "./constants";
+import { Phase, View } from "./constants";
 
 type V3 = [number, number, number];
 
@@ -14,26 +14,32 @@ const SHOTS: Record<Phase, { pos: V3; look: V3 }> = {
   served: { pos: [0, 1.66, 1.9], look: [0, 1.0, 0.35] },
 };
 
+const BOARD_SHOTS: Record<"wide" | "tall", { pos: V3; look: V3 }> = {
+  wide: { pos: [4.35, 2.2, 0.84], look: [4.35, 2.2, -2.6] },
+  tall: { pos: [4.35, 2.22, 2.64], look: [4.35, 2.22, -2.6] },
+};
 
-const CameraRig = ({ phase }: { phase: Phase }) => {
+const CameraRig = ({ phase, view }: { phase: Phase; view: View }) => {
   const look = useRef(new THREE.Vector3(0, 1.7, 0));
   const pos = useRef(new THREE.Vector3());
   const tgtLook = useRef(new THREE.Vector3());
 
   useFrame((state, dt) => {
-    const shot = SHOTS[phase];
+    const onBoard = view === "board";
     const portrait = state.size.width < state.size.height;
+    const shot = onBoard ? BOARD_SHOTS[portrait ? "tall" : "wide"] : SHOTS[phase];
     pos.current.set(...shot.pos);
     tgtLook.current.set(...shot.look);
-    if (portrait) {
+    if (portrait && !onBoard) {
       const away = pos.current.clone().sub(tgtLook.current).multiplyScalar(0.75);
       pos.current.add(away);
       tgtLook.current.y -= phase === "served" ? 0.2 : 0.1;
     }
-    pos.current.x += state.pointer.x * 0.12;
-    pos.current.y += state.pointer.y * 0.06;
+    const sway = onBoard ? 0.4 : 1;
+    pos.current.x += state.pointer.x * 0.12 * sway;
+    pos.current.y += state.pointer.y * 0.06 * sway;
 
-    const lambda = phase === "order" ? 0.9 : 2.2;
+    const lambda = onBoard ? 1.8 : phase === "order" ? 0.9 : 2.2;
     const cam = state.camera.position;
     cam.set(
       THREE.MathUtils.damp(cam.x, pos.current.x, lambda, dt),
