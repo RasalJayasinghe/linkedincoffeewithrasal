@@ -76,7 +76,7 @@ const Experience = () => {
   const order = (e: React.FormEvent) => {
     e.preventDefault();
     const n = input.trim().slice(0, 24);
-    if (!n) return;
+    if (!n || phase !== "order") return;
     setName(n);
     setPhase("pouring");
     addRecipient(n).then((r) => {
