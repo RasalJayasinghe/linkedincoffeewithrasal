@@ -74,7 +74,6 @@ export async function addRecipient(name: string): Promise<Recipient> {
       const data = (await response.json()) as { recipient: Recipient };
       if (!data.recipient) throw new Error("Coffee API returned invalid data");
       mode = "remote";
-      lastId = Math.max(lastId, Number(data.recipient.id) || 0);
       return data.recipient;
     } catch (err) {
       console.warn("Coffee API insert failed, saving locally", err);
