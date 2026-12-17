@@ -1,25 +1,18 @@
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
-
 export interface Recipient {
   id: string;
   name: string;
   created_at: string;
 }
 
+const API = "/api/coffee";
 const LOCAL_KEY = "coffee_recipients_local";
 const channelName = "coffee-recipients-local";
 
 let mode: "remote" | "local" | "unknown" = "unknown";
-let remoteChannel: RealtimeChannel | null = null;
+let lastId = 0;
 
-// Once the database is unreachable, stop Realtime from retrying its websocket forever.
 const goLocal = () => {
   mode = "local";
-  if (remoteChannel) {
-    supabase.removeChannel(remoteChannel);
-    remoteChannel = null;
-  }
 };
 
 const readLocal = (): Recipient[] => {
@@ -42,17 +35,23 @@ const broadcast = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel
 
 export const isLocalMode = () => mode === "local";
 
+const maxId = (recipients: Recipient[]) =>
+  recipients.reduce((max, recipient) => {
+    const id = Number(recipient.id);
+    return Number.isFinite(id) ? Math.max(max, id) : max;
+  }, 0);
+
 export async function fetchRecipients(): Promise<Recipient[]> {
   try {
-    const { data, error } = await supabase
-      .from("coffee_recipients")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (error) throw error;
+    const response = await fetch(API, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Coffee API returned ${response.status}`);
+    const data = (await response.json()) as { recipients: Recipient[] };
+    if (!Array.isArray(data.recipients)) throw new Error("Coffee API returned invalid data");
     mode = "remote";
-    return data || [];
+    lastId = Math.max(lastId, maxId(data.recipients));
+    return [...data.recipients].sort((a, b) => Number(b.id) - Number(a.id));
   } catch (err) {
-    console.warn("Supabase unavailable, using local recipients", err);
+    console.warn("Coffee API unavailable, using local recipients", err);
     goLocal();
     return readLocal();
   }
@@ -66,16 +65,18 @@ export async function addRecipient(name: string): Promise<Recipient> {
   };
   if (mode !== "local") {
     try {
-      const { data, error } = await supabase
-        .from("coffee_recipients")
-        .insert({ name })
-        .select()
-        .single();
-      if (error) throw error;
+      const response = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      if (!response.ok) throw new Error(`Coffee API returned ${response.status}`);
+      const data = (await response.json()) as { recipient: Recipient };
+      if (!data.recipient) throw new Error("Coffee API returned invalid data");
       mode = "remote";
-      return data;
+      return data.recipient;
     } catch (err) {
-      console.warn("Supabase insert failed, saving locally", err);
+      console.warn("Coffee API insert failed, saving locally", err);
       goLocal();
     }
   }
@@ -85,27 +86,32 @@ export async function addRecipient(name: string): Promise<Recipient> {
 }
 
 export function subscribeRecipients(onInsert: (r: Recipient) => void): () => void {
-  const channel =
-    mode === "local"
-      ? null
-      : supabase
-          .channel("coffee-realtime-3d")
-          .on(
-            "postgres_changes",
-            { event: "INSERT", schema: "public", table: "coffee_recipients" },
-            (payload) => onInsert(payload.new as Recipient),
-          )
-          .subscribe();
-  remoteChannel = channel;
-
   const onLocal = (e: MessageEvent<Recipient>) => onInsert(e.data);
   broadcast?.addEventListener("message", onLocal);
 
-  return () => {
-    if (channel && remoteChannel === channel) {
-      supabase.removeChannel(channel);
-      remoteChannel = null;
+  let polling = false;
+  const poll = async () => {
+    if (mode !== "remote" || document.hidden || polling) return;
+    polling = true;
+    try {
+      const response = await fetch(`${API}?since=${lastId}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Coffee API returned ${response.status}`);
+      const data = (await response.json()) as { recipients: Recipient[] };
+      if (!Array.isArray(data.recipients)) throw new Error("Coffee API returned invalid data");
+      lastId = Math.max(lastId, maxId(data.recipients));
+      data.recipients
+        .sort((a, b) => Number(a.id) - Number(b.id))
+        .forEach((recipient) => onInsert(recipient));
+    } catch {
+      // Keep polling after transient API failures.
+    } finally {
+      polling = false;
     }
+  };
+  const interval = mode === "local" ? null : window.setInterval(() => void poll(), 10_000);
+
+  return () => {
+    if (interval !== null) window.clearInterval(interval);
     broadcast?.removeEventListener("message", onLocal);
   };
 }
