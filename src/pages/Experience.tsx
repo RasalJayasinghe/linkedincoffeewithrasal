@@ -40,7 +40,7 @@ const Experience = () => {
   const [burstKey, setBurstKey] = useState(0);
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [view, setView] = useState<View>("cafe");
-  const [page, setPage] = useState<number | null>(null);
+  const [anchor, setAnchor] = useState<number | null>(null);
   const [portrait, setPortrait] = useState(isPortrait);
   const [query, setQuery] = useState("");
   const [tiltOn, setTiltOn] = useState(false);
@@ -85,7 +85,7 @@ const Experience = () => {
   const boardLayout = BOARD_LAYOUTS[portrait ? "tall" : "wide"];
   const perPage = boardLayout.cols * boardLayout.rows;
   const pageCount = Math.max(1, Math.ceil(recipients.length / perPage));
-  const boardPage = Math.min(page ?? pageCount - 1, pageCount - 1);
+  const boardPage = Math.min(anchor === null ? pageCount - 1 : Math.floor(anchor / perPage), pageCount - 1);
 
   const ordered = useMemo(
     () => [...recipients].sort((a, b) => a.created_at.localeCompare(b.created_at)),
@@ -101,12 +101,12 @@ const Experience = () => {
     const q = value.trim().toLowerCase();
     if (!q) return;
     const i = ordered.findIndex((r) => r.name.toLowerCase().includes(q));
-    if (i >= 0) setPage(Math.floor(i / perPage));
+    if (i >= 0) setAnchor(i);
   };
 
   const openBoard = () => {
     const mine = me ? ordered.findIndex((r) => r.id === me) : -1;
-    setPage(mine >= 0 ? Math.floor(mine / perPage) : null);
+    setAnchor(mine >= 0 ? mine : null);
     setView("board");
   };
 
@@ -207,7 +207,7 @@ const Experience = () => {
               {pageCount > 1 && (
                 <div className="flex shrink-0 items-center gap-1 text-sm">
                   <button
-                    onClick={() => setPage(Math.max(0, boardPage - 1))}
+                    onClick={() => setAnchor(Math.max(0, boardPage - 1) * perPage)}
                     disabled={boardPage === 0}
                     aria-label="Previous page"
                     className="rounded-lg p-1.5 hover:bg-white/10 disabled:opacity-30"
@@ -218,7 +218,7 @@ const Experience = () => {
                     {boardPage + 1}/{pageCount}
                   </span>
                   <button
-                    onClick={() => setPage(Math.min(pageCount - 1, boardPage + 1))}
+                    onClick={() => setAnchor(Math.min(pageCount - 1, boardPage + 1) * perPage)}
                     disabled={boardPage === pageCount - 1}
                     aria-label="Next page"
                     className="rounded-lg p-1.5 hover:bg-white/10 disabled:opacity-30"
