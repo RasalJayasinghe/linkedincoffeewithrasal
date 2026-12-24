@@ -1,6 +1,7 @@
 export interface Recipient {
   id: string;
   name: string;
+  linkedin_url?: string | null;
   created_at: string;
 }
 
@@ -35,6 +36,34 @@ const broadcast = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel
 
 export const isLocalMode = () => mode === "local";
 
+export function isLinkedInProfileUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return false;
+  }
+
+  try {
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const url = new URL(withProtocol);
+    const host = url.hostname.replace(/^www\./i, "").toLowerCase();
+    if (host !== "linkedin.com") {
+      return false;
+    }
+
+    return /\/in\/[^/]+/i.test(url.pathname) || /\/mwlite\/in\/[^/]+/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+export function normalizeLinkedInUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return "";
+  }
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+}
+
 const maxId = (recipients: Recipient[]) =>
   recipients.reduce((max, recipient) => {
     const id = Number(recipient.id);
@@ -57,10 +86,11 @@ export async function fetchRecipients(): Promise<Recipient[]> {
   }
 }
 
-export async function addRecipient(name: string): Promise<Recipient> {
+export async function addRecipient(name: string, linkedinUrl: string): Promise<Recipient> {
   const local: Recipient = {
     id: crypto.randomUUID(),
     name,
+    linkedin_url: linkedinUrl,
     created_at: new Date().toISOString(),
   };
   if (mode !== "local") {
@@ -68,7 +98,7 @@ export async function addRecipient(name: string): Promise<Recipient> {
       const response = await fetch(API, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
+        body: JSON.stringify({ name, linkedinUrl }),
       });
       if (!response.ok) throw new Error(`Coffee API returned ${response.status}`);
       const data = (await response.json()) as { recipient: Recipient };

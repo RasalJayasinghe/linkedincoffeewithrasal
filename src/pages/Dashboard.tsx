@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Coffee, Users } from "lucide-react";
+import { Coffee, Linkedin, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { fetchRecipients, Recipient, subscribeRecipients } from "@/experience/recipients";
 
@@ -55,7 +55,7 @@ const Dashboard = () => {
             Coffee Recipients ☕
           </h1>
           <p className="text-muted-foreground font-body">
-            Real-time list of everyone who grabbed a virtual coffee
+            Names and LinkedIn profiles from each brew — tap a link to reach out
           </p>
         </motion.div>
 
@@ -99,6 +99,21 @@ const Dashboard = () => {
                     <p className="font-medium text-foreground truncate">
                       {recipient.name}
                     </p>
+                    {recipient.linkedin_url ? (
+                      <a
+                        href={recipient.linkedin_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-accent hover:underline"
+                      >
+                        <Linkedin className="h-3.5 w-3.5 shrink-0" />
+                        <span className="truncate">
+                          {recipient.linkedin_url.replace(/^https?:\/\//, "")}
+                        </span>
+                      </a>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No LinkedIn saved</p>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       {formatTime(recipient.created_at)}
                     </p>

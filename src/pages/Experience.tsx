@@ -4,7 +4,15 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Coffee, NotebookPen, RotateCcw, Search, Smartphone, Sparkles, X } from "lucide-react";
 import KeepsakeActions from "@/experience/KeepsakeActions";
 import { BOARD_LAYOUTS, PHASE_DURATIONS, Phase, View } from "@/experience/constants";
-import { addRecipient, fetchRecipients, isLocalMode, Recipient, subscribeRecipients } from "@/experience/recipients";
+import {
+  addRecipient,
+  fetchRecipients,
+  isLinkedInProfileUrl,
+  isLocalMode,
+  normalizeLinkedInUrl,
+  Recipient,
+  subscribeRecipients,
+} from "@/experience/recipients";
 import { playClink } from "@/experience/audio";
 import { isTouchDevice, requestTilt, startTilt, tiltNeedsPermission } from "@/experience/tilt";
 import { hasWebGL } from "@/lib/webgl";
@@ -33,6 +41,8 @@ const Experience = () => {
   const [webgl] = useState(hasWebGL);
   const [phase, setPhase] = useState<Phase>("order");
   const [input, setInput] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [urlError, setUrlError] = useState("");
   const [name, setName] = useState("");
   const [me, setMe] = useState<string | null>(null);
   const [cheersKey, setCheersKey] = useState(0);
@@ -113,9 +123,15 @@ const Experience = () => {
     e.preventDefault();
     const n = input.trim().slice(0, 24);
     if (!n || phase !== "order") return;
+    if (!isLinkedInProfileUrl(linkedin)) {
+      setUrlError("Paste your LinkedIn, like linkedin.com/in/your-name");
+      return;
+    }
+    const url = normalizeLinkedInUrl(linkedin);
+    setUrlError("");
     setName(n);
     setPhase("pouring");
-    addRecipient(n).then((r) => {
+    addRecipient(n, url).then((r) => {
       setMe(r.id);
       upsert(r);
       setLocal(isLocalMode());
@@ -131,6 +147,8 @@ const Experience = () => {
   const reset = () => {
     setPhase("order");
     setInput("");
+    setLinkedin("");
+    setUrlError("");
   };
 
   if (!webgl) {
@@ -259,8 +277,10 @@ const Experience = () => {
             className={`absolute bottom-6 inset-x-0 mx-auto w-[min(92vw,440px)] p-5 sm:bottom-10 ${glass}`}
           >
             <h2 className="font-display text-2xl">Grab a seat — this one's on me.</h2>
-            <p className="mb-4 mt-1 text-sm text-amber-100/70">Tell the barista your name and watch your coffee get made.</p>
-            <div className="flex gap-2">
+            <p className="mb-4 mt-1 text-sm text-amber-100/70">
+              Tell the barista your name and LinkedIn so I can say thanks.
+            </p>
+            <div className="space-y-2">
               <input
                 autoFocus
                 value={input}
@@ -268,12 +288,27 @@ const Experience = () => {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Your name"
                 aria-label="Your name"
-                className="min-w-0 flex-1 rounded-xl border border-amber-100/20 bg-black/40 px-4 py-3 outline-none placeholder:text-amber-100/40 focus:border-amber-300/60"
+                className="w-full rounded-xl border border-amber-100/20 bg-black/40 px-4 py-3 outline-none placeholder:text-amber-100/40 focus:border-amber-300/60"
               />
+              <input
+                inputMode="url"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                value={linkedin}
+                onChange={(e) => {
+                  setLinkedin(e.target.value);
+                  if (urlError) setUrlError("");
+                }}
+                placeholder="linkedin.com/in/your-name"
+                aria-label="Your LinkedIn URL"
+                className="w-full rounded-xl border border-amber-100/20 bg-black/40 px-4 py-3 outline-none placeholder:text-amber-100/40 focus:border-amber-300/60"
+              />
+              {urlError ? <p className="text-xs text-rose-300">{urlError}</p> : null}
               <button
                 type="submit"
-                disabled={!input.trim()}
-                className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-3 font-medium text-white shadow-lg transition disabled:opacity-40"
+                disabled={!input.trim() || !linkedin.trim()}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-3 font-medium text-white shadow-lg transition disabled:opacity-40"
               >
                 <Coffee className="h-4 w-4" /> Brew
               </button>

@@ -54,7 +54,7 @@ const Index = () => {
   };
 
   const saveRecipient = async (recipientName: string) => {
-    await addRecipient(recipientName);
+    await addRecipient(recipientName, "");
   };
 
   const handlePourCoffee = (e: FormEvent) => {
